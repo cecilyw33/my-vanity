@@ -12,7 +12,7 @@ const READY = [
     ['Lime', '#b4bf2c', 'Metallic'], ['Leaf', '#989a26', 'Matte'], ['Eucalyptus', '#5f6b22', 'Matte'], ['Marigold', '#e39a26', 'Matte'], ['Fossil', '#e6b184', 'Metallic'],
     ['Poppy', '#c8182f', 'Matte'], ['Raw', '#94203a', 'Matte'], ['Heat', '#b8343f', 'Shimmer'], ['Earth', '#85492b', 'Matte'], ['Sunrise', '#ea7a30', 'Matte']] },
   { brand: 'ColourPop', product: "That's Taupe", shades: [
-    ['Boa', '#c79f8c', 'Matte'], ['Pebble Beach', '#a6745c', 'Matte'], ['Python', '#a07c6b', 'Matte'],
+    ['Boa', '#c79f8c', 'Matte'], ['Pebble Beach', '#d9c4a3', 'Matte'], ['Python', '#a07c6b', 'Matte'],
     ['Slated', '#c9ab98', 'Glitter'], ['Snake Eyes', '#b89a82', 'Metallic'], ['Cold Blooded', '#9a8073', 'Shimmer'],
     ['Rock Steady', '#83694f', 'Matte'], ['Constrictor', '#4d442f', 'Shimmer'], ['Bedrock', '#5e4033', 'Matte']] },
   { brand: 'Revolution', product: "Beetlejuice: It's Showtime", shades: [
@@ -60,9 +60,9 @@ const READY = [
     ['Sugar Rush', '#d7a276', 'Matte'], ['Delicious', '#b87b40', 'Matte'], ['Toasted', '#b0733c', 'Matte'], ['Homemade', '#6f3c2a', 'Matte']] },
   { brand: 'NOIRICORN', product: 'Blightmoon', shades: [
     ['Soot', '#1b1b1e', 'Matte'], ['Gilded', '#d3cfae', 'Duochrome', 'Purple, gold, green and red'], ['Lumen', '#f4f266', 'Matte'], ['Bilethorn', '#dfe52e', 'Matte'], ['Chimeweed', '#c2e66a', 'Shimmer'],
-    ['Gravelight', '#b09890', 'Matte'], ['Obscura', '#6d5f86', 'Duochrome', 'Purple to green'], ['Blood Stone', '#bf4e4f', 'Matte'], ['Ruby Flame', '#b3161f', 'Duochrome'], ['Wraithwood', '#4a5654', 'Matte']] },
+    ['Gravelight', '#b09890', 'Matte'], ['Obscura', '#6d5f86', 'Duochrome', 'Purple to green'], ['Blood Stone', '#bf4e4f', 'Matte'], ['Ruby Flame', '#b3161f', 'Shimmer'], ['Wraithwood', '#4a5654', 'Matte']] },
   { brand: 'NOIRICORN', product: 'Sanctum Bloom', shades: [
-    ['Frostlight', '#7fa6c4', 'Shimmer'], ['Raven', '#282826', 'Matte'], ['Prismveil', '#cf4a9c', 'Duochrome', 'Magenta to icy blue-green'], ['Nightglass', '#1f6078', 'Duochrome', 'Blue to green'], ['Confession', '#451a22', 'Matte'],
+    ['Frostlight', '#7fa6c4', 'Shimmer'], ['Raven', '#282826', 'Matte'], ['Prismveil', '#cf4a9c', 'Duochrome', 'Magenta to icy blue'], ['Nightglass', '#1f6078', 'Duochrome', 'Blue to green'], ['Confession', '#451a22', 'Matte'],
     ['Ash', '#7e6c62', 'Matte'], ['Seraph', '#9a9a9e', 'Shimmer'], ['Holy Water', '#0bb6cc', 'Matte'], ['Heresy', '#4a2b5c', 'Matte'], ['Wisteria', '#6a4a8c', 'Shimmer']] },
   { brand: 'NOIRICORN', product: 'Void Echo', shades: [
     ['Supernova', '#b8503f', 'Shimmer'], ['Toxic Mist', '#a6cda6', 'Matte'], ['Wormhole', '#93b886', 'Duochrome', 'Green to pink'], ['Nebula Wraith', '#6a465e', 'Matte'], ['Cosmic Shard', '#7a4038', 'Shimmer'],
@@ -71,9 +71,6 @@ const READY = [
     ['Tranquility', '#8ad6ae', 'Matte'], ['Lithia', '#3f8f8b', 'Multichrome', 'Teal to blue, violet and pink'], ['Oasis', '#1fa58d', 'Matte'], ['Lagoon', '#04607a', 'Matte'], ['Pool Party', '#a9b2d6', 'Multichrome', 'Icy blue to aqua, violet and pink'], ['Zinnia', '#a3178c', 'Matte'], ['Summer Solstice', '#5f0a58', 'Matte'],
     ['Poppy', '#e0d47c', 'Matte'], ['Marigold', '#d08a0c', 'Matte'], ['Sun-Kissed', '#eda168', 'Multichrome', 'Peach to yellow, gold and chartreuse'], ['Strawberry Moon', '#d63c60', 'Matte'], ['Radiant', '#f5146a', 'Matte'], ['Nectar', '#dc3a30', 'Metallic'], ['Tropical Hibiscus', '#bd1478', 'Matte'],
     ['Barefoot', '#b87a50', 'Matte'], ['Golden Glow', '#cc8a40', 'Multichrome', 'Antique gold to orange, yellow and chartreuse'], ['Bronzed Goddess', '#653722', 'Matte'], ['Peruvian Lily', '#a85c14', 'Duochrome', 'Copper to antique gold'], ['Rose Moon', '#833a42', 'Matte'], ['Lunar Glow', '#b8a6b4', 'Multichrome', 'Icy aqua to lavender, pink, peach and gold'], ['Velvet Dune', '#371513', 'Matte']] },
-  { brand: 'Ensley Reign', product: 'Forevermore', shades: [
-    ['Beloved', '#cdb3a6', 'Shimmer'], ['Smitten', '#ecd9c4', 'Matte'], ['Infatuated', '#dda9a4', 'Duochrome', 'Icy pink to coral, gold and pale green'], ['Lovestruck', '#edbfa8', 'Matte'], ['Cloud Nine', '#d98a92', 'Duochrome', 'Flamingo pink to salmon'], ['Love Note', '#a58a84', 'Matte'],
-    ['Love Spell', '#cc92bc', 'Matte'], ['Forever', '#b0628c', 'Multichrome', 'Magenta, aqua green and gold'], ['Head Over Heels', '#bf5c7a', 'Matte'], ['Daydream', '#7c8f94', 'Duochrome', 'Turquoise blue to cool pink'], ['Always & Forever', '#7c3650', 'Matte'], ['Heartstrings', '#43263a', 'Matte']] },
   { brand: 'Ensley Reign', product: 'Nevermore', shades: [
     ['Bitter Lace', '#c4aebf', 'Duochrome', 'Silver to pale aqua'], ['Toxic Love', '#c496ae', 'Matte'], ['Dagger', '#7c2440', 'Multichrome', 'Burgundy to copper and antique gold'], ['Lost Letters', '#661030', 'Matte'], ['Lovelorn', '#8a86bc', 'Multichrome', 'Aqua blue to orange, pink, gold and green'], ['Love Bombing', '#4a1828', 'Matte'],
     ['Sorrowful', '#85486a', 'Matte'], ['Brokenhearted', '#5c3044', 'Glitter'], ['Desperation', '#d9a48e', 'Matte'], ['Cruel Intentions', '#c4aa92', 'Metallic'], ['Faded Love', '#572434', 'Matte'], ['Dark Romance', '#2b1d1e', 'Matte']] },
@@ -108,5 +105,13 @@ const READY = [
     ['Take a Bite', '#c09aac', 'Shimmer'], ["Devil's Berries", '#94348c', 'Shimmer'], ['Bloom of Death', '#7a55c4', 'Shimmer'],
     ['Potent', '#a9a0b8', 'Shimmer'], ['Belladonna', '#5a52bc', 'Shimmer'], ['Bloody Bouquet', '#86308a', 'Shimmer']] },
   { brand: 'wet n wild', product: "Reese's Bronzer and Glow Duo (Gold)", cat: 'bronzer', also: ['highlighter'], shades: [
-    ['Bronzer', '#80553c', 'Matte'], ['Glow stripe 1', '#f1e5cd', 'Shimmer', '', 'highlighter'], ['Glow stripe 2', '#e6c9a0', 'Shimmer', '', 'highlighter'], ['Glow stripe 3', '#f1e3c0', 'Shimmer', '', 'highlighter'], ['Glow stripe 4', '#e8cd9c', 'Shimmer', '', 'highlighter'], ['Glow stripe 5', '#f0dc9a', 'Shimmer', '', 'highlighter']] }
+    ['Bronzer', '#80553c', 'Matte'], ['Gold', '#eed8ae', 'Shimmer', '', 'highlighter']] },
+  { brand: 'OFRA', product: 'Mini Mix: Charm Your Cheeks', cat: 'blush', shades: [
+    ['Pink Satin', '#e0849c', 'Matte'], ['Mai Tai', '#fd8a66', 'Matte'], ['Candy Apple', '#d25a6a', 'Matte'],
+    ['Coral Crush', '#cb5c64', 'Matte'], ['Fire Orange', '#c92f30', 'Matte'], ['Rendezvous', '#ae5630', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Smitten in Switzerland', shades: [
+    ['Snowcap', '#e8d8b8', 'Matte'], ['Montreux', '#ecbd90', 'Matte'], ['Fondue', '#eeaa88', 'Matte'], ['Slope', '#5f5c48', 'Matte'],
+    ['Lucerne', '#b57c7c', 'Matte'], ['Yodel', '#87304f', 'Matte'], ['Zürich', '#a8566a', 'Shimmer'], ['Geneva', '#bb8850', 'Shimmer'],
+    ['Alps', '#b08c7c', 'Shimmer'], ['Brisk', '#40467a', 'Shimmer'], ['Mount Rigi', '#8a8c22', 'Shimmer'], ['Glacier Express', '#837a7c', 'Shimmer'],
+    ['Matterhorn', '#f0921e', 'Matte'], ['Chocolate', '#4c3a32', 'Matte'], ['Mountain', '#5f7338', 'Matte'], ['Nightfall', '#2a2828', 'Matte']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));

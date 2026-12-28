@@ -46,6 +46,7 @@ async function commit(fn) {
 }
 const getPhoto = async id => (await ask(db.transaction('photos').objectStore('photos').get(id)))?.data;
 const item = id => data.items.find(i => i.id === id);
+const look = id => data.looks.find(l => l.id === id);
 const wish = id => data.wishes.find(w => w.id === id);
 
 /* ---------- what we know about an item ---------- */
@@ -57,18 +58,18 @@ const isLow = i => !!i.low || num(i.qty) <= 0;
 const unit = (i, n = i.qty) => CATALOG[i.cat].unit[num(n) === 1 ? 0 : 1];
 const finishOf = i => i.finish || i.topFinish;
 const subOf = i => join(i.brand !== titleOf(i) && i.brand, i.shade && i.product, isPalette(i) ? `Palette, ${plural(shadesOf(i).length, 'shade')}` : i.effect || (i.kind !== 'Single' && i.kind), finishOf(i), i.base && 'Over ' + i.base.toLowerCase());
-function addMonths(day, n) {
-  const [y, m, d] = day.split('-').map(Number), last = new Date(y, m + n, 0).getDate();
-  return isoDay(new Date(y, m - 1 + n, Math.min(d, last), 12));
-}
-// The day it should be replaced: whichever comes first of the printed date and its life after opening.
-const bestBy = i => CATALOG[i.cat].noDates ? '' : [i.expires, i.opened && num(i.life) && addMonths(i.opened, num(i.life))].filter(Boolean).sort()[0] || '';
-function ageOf(i) {
-  const by = bestBy(i);
-  if (!by || num(i.qty) <= 0) return '';
-  return by < today() ? 'past' : by <= isoDay(new Date(Date.now() + 30 * 864e5)) ? 'soon' : '';
-}
-const tags = i => ({ past: '<span class="tag past">Past its date</span>', soon: '<span class="tag">Use soon</span>' }[ageOf(i)] || '') + (isLow(i) ? '<span class="tag">Running low</span>' : '');
+// Days it was worn, kept so the app can bring back what has been sitting unused.
+const REST = 30;
+const daysAgo = day => Math.round((new Date(today() + 'T12:00') - new Date(day + 'T12:00')) / 864e5);
+const lastWorn = x => (x.worn || []).at(-1) || '';
+const lastUsed = x => lastWorn(x) || isoDay(new Date(x.added || Date.now()));
+const resting = x => daysAgo(lastUsed(x)) >= REST;
+const unused = i => isPalette(i) && MAKEUP.includes(i.cat) && num(i.qty) > 0 && resting(i);
+const wornText = x => { const d = lastWorn(x), n = d && daysAgo(d); return !d ? 'Not worn yet' : n < 1 ? 'Worn today' : n === 1 ? 'Worn yesterday' : `Last worn ${n} days ago`; };
+const wearToday = (x, on) => ({ ...x, worn: [...(x.worn || []).filter(d => d !== today()), ...(on ? [today()] : [])].sort() });
+const wornNow = x => lastWorn(x) === today();
+const wearButton = (x, act) => `<button class="btn quiet wide" data-act="${act}" data-id="${esc(x.id)}" aria-pressed="${wornNow(x)}">${wornNow(x) ? '✓ Worn today (tap to undo)' : 'I wore this today'}</button>`;
+const tags = i => isLow(i) ? '<span class="tag">Running low</span>' : '';
 // Every color in an item, for the color filter and color sort.
 const colorsOf = i => isPalette(i) ? shadesOf(i) : [{ name: titleOf(i), hex: i.hex, finish: finishOf(i) }];
 function paint(i) {
@@ -153,11 +154,11 @@ function vStash() {
   if (!fams.includes(ui.family)) ui.family = '';
   view.innerHTML = `${home ? '' : '<button class="up" data-act="home">‹ All categories</button>'}
     <div class="head">${home ? '<img class="logo" src="logo.svg" alt="">' : ''}<h1>${home ? 'My Vanity' : ui.cat ? CATALOG[ui.cat].label : 'Everything'}</h1><button class="btn" data-act="add">Add</button></div>
-    ${home ? installNote() + ageNote() + backupNote() : ''}
+    ${home ? installNote() + restNote() + backupNote() : ''}
     ${items.length ? `<input type="search" id="q" placeholder="Search ${ui.cat ? esc(CATALOG[ui.cat].label.toLowerCase()) : 'shades, brands, finishes'}" aria-label="Search" value="${esc(ui.q)}" autocomplete="off">` : ''}
     ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : ''}</div>`
     : items.length ? `<div class="filters">${facets.join('')}${fams.length ? pick('family', fams, ui.family, 'Color') : ''}
-      <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ...(CATALOG[ui.cat]?.noDates ? [] : [['age', 'Old items'], ['sealed', 'Not opened']])].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ['rest', 'Not used lately']].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select id="sort" aria-label="Sort">${[['name', 'Sort: name'], ['brand', 'Sort: brand'], ['new', 'Sort: newest'], ['color', 'Sort: color']].map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
     <div id="results"></div>`;
   results();
@@ -168,7 +169,7 @@ function results() {
   if (grid) { grid.hidden = !!q.length; if (!q.length) { out.innerHTML = ''; return; } }
   const list = pool().filter(i => [0, 1].every(n => !ui['f' + n] || facetVals(i, facetOf(n).k).includes(ui['f' + n]))
     && (!ui.family || shadesHere(i).some(s => FAMILIES[familyOf(s.hex)] === ui.family))
-    && (!ui.show || (ui.show === 'low' ? isLow(i) : ui.show === 'age' ? ageOf(i) : !i.opened && !CATALOG[i.cat].noDates))
+    && (!ui.show || (ui.show === 'low' ? isLow(i) : unused(i)))
     && q.every(w => haystack(i).includes(w)));
   if (!list.length) {
     out.innerHTML = q.length || pool().length ? '<div class="empty"><strong>Nothing matches</strong>Try a different search or filter.</div>'
@@ -176,10 +177,10 @@ function results() {
     return;
   }
   if (ui.sort === 'color' && !grid) { out.innerHTML = byColor(list, q); return; }
-  list.sort(ui.sort === 'new' ? (a, b) => b.added - a.added : ui.sort === 'brand' ? (a, b) => (a.brand || '\uffff').localeCompare(b.brand || '\uffff') || byName(a, b) : byName);
+  list.sort(ui.show === 'rest' ? (a, b) => lastUsed(a).localeCompare(lastUsed(b)) || byName(a, b) : ui.sort === 'new' ? (a, b) => b.added - a.added : ui.sort === 'brand' ? (a, b) => (a.brand || '\uffff').localeCompare(b.brand || '\uffff') || byName(a, b) : byName);
   out.innerHTML = `<ul class="list">${list.map(i => {
     const hits = q.length ? shadesOf(i).filter(s => q.some(w => s.name.toLowerCase().includes(w))).slice(0, 3) : [];
-    return `<li><button class="row" data-act="open" data-id="${esc(i.id)}">${itemMain(i, hits.length ? `<span class="sub">Has ${esc(hits.map(s => s.name).join(', '))}</span>` : '')}
+    return `<li><button class="row" data-act="open" data-id="${esc(i.id)}">${itemMain(i, hits.length ? `<span class="sub">Has ${esc(hits.map(s => s.name).join(', '))}</span>` : ui.show === 'rest' ? `<span class="sub">${wornText(i)}</span>` : '')}
       <span class="count">${esc(tidy(num(i.qty)))}<small>${unit(i)}</small></span></button></li>`;
   }).join('')}</ul>`;
 }
@@ -218,7 +219,7 @@ function spotsNow() {
 }
 const MOODS = ['Surprise me', 'Everyday neutrals', 'One color', 'Soft blend', 'Bold contrast'];
 const meta = { get: k => { try { return localStorage.getItem('glam-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('glam-' + k, v); } catch { /* optional */ } } };
-const mix = { n: 4, creases: 1, mood: MOODS[0], from: meta.get('from') || '', from2: meta.get('from2') || '', shades: [], locked: [] };
+const mix = { n: 4, creases: 1, mood: MOODS[0], from: meta.get('from') || '', from2: meta.get('from2') || '', shades: [], locked: [], face: {}, keep: {} };
 // Which one or two palettes to make looks from. Remembered, so a trip only needs setting once.
 function mixFrom(from, from2) {
   Object.assign(mix, { from, from2: from && from2 !== from ? from2 : '', shades: [], locked: [] });
@@ -232,6 +233,18 @@ function shadowPool() {
 function hsl(hex) {
   const [r, g, b] = [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16) / 255), mx = Math.max(r, g, b), c = mx - Math.min(r, g, b);
   return { h: c ? ((mx === r ? (g - b) / c + 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4) % 6) * 60 : 0, c, l: lightness(hex), plain: c < .12 || familyOf(hex) >= 7 };
+}
+/* One blush and one highlighter to go with the eyes. Warm eyes lean coral and gold, cool eyes lean pink and icy.
+   They come from the whole stash, since one or two eyeshadow palettes rarely hold them. */
+const FACE = { blush: 'Blush', highlighter: 'Highlighter' };
+const warmth = ([, a, b]) => b / Math.max(Math.hypot(a, b), .03);
+const facePool = cat => data.items.filter(i => num(i.qty) > 0 && catsOf(i).includes(cat)).flatMap(i => colorsOf(i).filter(s => s.hex && (s.use || i.cat) === cat)
+  .map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
+function pickFace(cat) {
+  const eyes = mix.shades.filter(Boolean).map(s => oklab(s.hex)), before = mix.face[cat]?.key;
+  const [a, b] = [1, 2].map(n => eyes.reduce((t, c) => t + c[n], 0)), tone = warmth([0, a, b]);
+  const goal = cat === 'blush' ? .35 + .4 * tone : .5 + .5 * tone;
+  mix.face[cat] = draw(facePool(cat).map(s => ({ s, w: Math.exp(-(((warmth(oklab(s.hex)) - goal) / .25) ** 2)) * (s.key === before ? .15 : 1) + 1e-6 })));
 }
 function draw(list) { // a random pick where better scores come up more often
   let t = Math.random() * list.reduce((a, x) => a + x.w, 0);
@@ -268,6 +281,7 @@ function shuffleLook() {
   const sorted = at.map(n => ({ s: next[n], lock: !!mix.locked[n] })).sort((a, b) => a.s && b.s ? lightness(b.s.hex) - lightness(a.s.hex) : 0);
   at.forEach((n, k) => { next[n] = sorted[k].s; mix.locked[n] = sorted[k].lock; });
   mix.shades = next;
+  Object.keys(FACE).forEach(k => { if (!mix.keep[k]) pickFace(k); });
 }
 // Black or white, whichever is easier to read on that color.
 function inkOn(hex) {
@@ -284,19 +298,32 @@ function vLooks() {
   mix.shades.forEach((s, n) => { if (s && !have.has(s.key)) { mix.shades[n] = null; mix.locked[n] = false; } }); // edited or deleted since
   if (all.length >= mix.n && (mix.shades.length !== mix.n || mix.shades.some(s => !s))) shuffleLook();
   const ready = all.length >= mix.n;
+  // Swap out a blush or highlighter that was edited or deleted, and fill one in if it was just added.
+  if (ready) Object.keys(FACE).forEach(k => { if (!facePool(k).some(s => s.key === mix.face[k]?.key)) { mix.keep[k] = false; pickFace(k); } });
+  const lockKey = (n, name, on) => `<button data-act="lock" data-n="${n}" aria-pressed="${!!on}" aria-label="Keep ${esc(name)}">${LOCK(on)}</button>`;
+  const cheeks = Object.keys(FACE).filter(k => mix.face[k]), missing = Object.keys(FACE).filter(k => !mix.face[k]);
   view.innerHTML = `<div class="head"><h1>Looks</h1>${ready ? '<button class="btn quiet" data-act="saveLook">Save look</button>' : ''}</div>
     <div class="filters"><select id="mixMood" aria-label="Mood" style="flex-basis:100%">${options(MOODS, mix.mood)}</select>
       <select id="mixN" aria-label="How many shades">${[3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === mix.n ? ' selected' : ''}>${n} shades</option>`).join('')}</select>
       <select id="mixCrease" aria-label="How many crease shades">${[1, 2, 3].filter(c => c >= mix.n - 4 && c < mix.n).map(c => `<option value="${c}"${c === creases() ? ' selected' : ''}>${plural(c, 'crease', 'creases')}</option>`).join('')}</select>
       ${owned.length ? `<select id="mixFrom" aria-label="Which eyeshadows to use" style="flex-basis:100%"><option value="">Use all my eyeshadows</option>${owned.sort(byName).map(i => `<option value="${esc(i.id)}"${i.id === mix.from ? ' selected' : ''}>Only ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}
       ${mix.from && owned.length > 1 ? `<select id="mixFrom2" aria-label="Second palette" style="flex-basis:100%"><option value="">Add a second palette</option>${owned.filter(i => i.id !== mix.from).map(i => `<option value="${esc(i.id)}"${i.id === mix.from2 ? ' selected' : ''}>and ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}</div>
-    ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, spotsNow()[n], `<button data-act="lock" data-n="${n}" aria-pressed="${!!mix.locked[n]}" aria-label="Keep ${esc(s.name)}">${LOCK(mix.locked[n])}</button>`)).join('')}</ul>
+    ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, spotsNow()[n], lockKey(n, s.name, mix.locked[n]))).join('')}</ul>
+      <h2>For your cheeks</h2>${cheeks.length ? `<ul class="look cheeks">${cheeks.map(k => lookBar(mix.face[k], FACE[k], lockKey(k, mix.face[k].name, mix.keep[k]))).join('')}</ul>` : ''}
+      ${missing.length ? `<p class="soft">Add a ${missing.join(' and a ')} with a color to your stash to get a suggestion here.</p>` : ''}
       <button class="btn wide" data-act="shuffle">Shuffle</button><p class="soft">Tap a lock to keep that shade while the others change.</p>`
       : `<div class="empty"><strong>Not enough colors yet</strong>${mix.from ? `${mix.from2 ? 'These palettes need' : 'This palette needs'} at least ${mix.n} shades with a color.` : `Add at least ${mix.n} eyeshadows with a color, or one palette with its shades, and this will put looks together for you.`}</div>`}
-    ${data.looks.length ? `<h2>Saved looks</h2><ul class="list">${[...data.looks].sort((a, b) => b.added - a.added).map(l => `<li><button class="row" data-act="openLook" data-id="${esc(l.id)}"><span class="sw" style="width:84px;--c:${esc(stripes(l.shades.map(s => s.hex)))}"></span><span class="main"><span class="name">${esc(l.name)}</span><span class="sub">${esc(l.shades.map(s => s.name).join(', '))}</span></span></button></li>`).join('')}</ul>` : ''}`;
+    ${data.looks.length ? `<h2>Saved looks</h2><ul class="list">${[...data.looks].sort((a, b) => b.added - a.added).map(l => `<li><button class="row" data-act="openLook" data-id="${esc(l.id)}">${l.thumb ? `<span class="sw" style="width:84px"><img src="${esc(l.thumb)}" alt=""></span>` : `<span class="sw" style="width:84px;--c:${esc(stripes(l.shades.filter(s => !isFace(s)).map(s => s.hex)))}"></span>`}<span class="main"><span class="name">${esc(l.name)}</span><span class="sub">${esc(l.shades.filter(s => !isFace(s)).map(s => s.name).join(', '))}</span><span class="sub">${wornText(l)}</span>${resting(l) ? '<span class="tag">Try it again</span>' : ''}</span></button></li>`).join('')}</ul>` : ''}`;
 }
-function showLook(l) {
-  openSheet(`${bar('Saved look')}<h1>${esc(l.name)}</h1><ul class="look" style="margin-top:14px">${l.shades.map(s => lookBar(s, s.spot)).join('')}</ul>
+const isFace = s => Object.values(FACE).includes(s.spot);
+async function showLook(l) {
+  const eyes = l.shades.filter(s => !isFace(s)), cheeks = l.shades.filter(isFace), photo = l.thumb && (await getPhoto(l.id) || l.thumb);
+  openSheet(`${bar('Saved look')}<h1>${esc(l.name)}</h1><p class="soft">${wornText(l)}</p>
+    ${photo ? `<img class="hero mine" src="${esc(photo)}" alt="Your photo of ${esc(l.name)}">` : ''}
+    <div class="photo"><label class="btn quiet">${photo ? 'Change photo' : 'Add a photo of how it turned out'}<input type="file" id="lookPhoto" data-id="${esc(l.id)}" accept="image/*"></label>${photo ? `<button class="btn danger" data-act="dropLookPhoto" data-id="${esc(l.id)}">Remove photo</button>` : ''}</div>
+    <ul class="look">${eyes.map(s => lookBar(s, s.spot)).join('')}</ul>
+    ${cheeks.length ? `<h2>For your cheeks</h2><ul class="look cheeks">${cheeks.map(s => lookBar(s, s.spot)).join('')}</ul>` : ''}
+    ${wearButton(l, 'wearLook')}
     <button class="btn danger wide" data-act="deleteLook" data-id="${esc(l.id)}">Delete this look</button>`);
 }
 
@@ -436,10 +463,10 @@ function backupNote() {
   return `<div class="note warn"><b>${last ? 'Time for a new backup' : 'Make your first backup'}</b><p>${last ? `Your last one was ${esc(niceDate(last))}. ` : ''}Your stash is only on this device until you save a copy.</p>
     <div class="linkkeys"><button class="btn small" data-act="tab" data-tab="settings" style="background:var(--deep);color:#fff">Back up</button><button class="btn quiet small" data-act="snooze">Remind me later</button></div></div>`;
 }
-function ageNote() {
-  const past = data.items.filter(i => ageOf(i) === 'past').length, soon = data.items.filter(i => ageOf(i) === 'soon').length;
-  if (!past && !soon) return '';
-  return `<button class="note" data-act="aged">${past ? `${plural(past, 'item')} past ${past === 1 ? 'its' : 'their'} date` : ''}${past && soon ? ', ' : ''}${soon ? `${soon}${past ? '' : soon === 1 ? ' item' : ' items'} to use soon` : ''} ›</button>`;
+// Brings back the palette that has waited longest.
+function restNote() {
+  const list = data.items.filter(unused).sort((a, b) => lastUsed(a).localeCompare(lastUsed(b)) || byName(a, b));
+  return list.length ? `<button class="note" data-act="resting">Not used lately: ${esc(titleOf(list[0]))}${list.length > 1 ? ` and ${list.length - 1} more` : ''} ›</button>` : '';
 }
 function installNote() {
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
@@ -451,24 +478,24 @@ function installNote() {
 async function showItem(id) {
   const i = item(id);
   if (!i) return leave();
-  const c = CATALOG[i.cat], shades = shadesOf(i), by = bestBy(i), age = ageOf(i), bg = paint(i);
+  const c = CATALOG[i.cat], shades = shadesOf(i), bg = paint(i), makeup = MAKEUP.includes(i.cat) || i.cat === 'eyeliner';
   const facts = [
     ['Brand', i.brand !== titleOf(i) && i.brand], [c.productLabel || 'Product', i.shade && i.product],
     ...c.fields.filter(f => f.type !== 'color').map(f => [f.label, i[f.k]]),
     ['Also under', isPalette(i) && (i.also || []).map(k => CATALOG[k].label).join(', ')],
-    ...(c.noDates ? [] : [['Opened', niceDate(i.opened)], ['Good for', num(i.life) && i.opened && `${i.life} months after opening`], ['Printed date', niceDate(i.expires)]]),
+    ['Last worn', niceDate(lastWorn(i))], ['Times worn', i.worn?.length > 1 && i.worn.length],
     ['Stored in', i.location], ['Notes', i.notes]
   ].filter(f => f[1]);
   const photo = i.thumb && (await getPhoto(id) || i.thumb);
   openSheet(`${bar(c.label, `<button data-act="edit" data-id="${esc(id)}">Edit</button>`)}
     ${photo ? `<img class="hero" style="--c:var(--card)" src="${esc(photo)}" alt="Photo of ${esc(titleOf(i))}">` : bg && !isPalette(i) ? `<div class="hero flat" style="--c:${esc(bg)}"></div>` : ''}
     <h1>${esc(titleOf(i))}</h1>
-    ${by && num(i.qty) > 0 ? `<p>${age === 'past' ? `<span class="tag past">Past its date</span> Best before ${esc(niceDate(by))}` : `${age ? '<span class="tag">Use soon</span> ' : ''}Good until ${esc(niceDate(by))}`}</p>` : ''}
     ${shades.length ? `<h2>${plural(shades.length, 'shade')}</h2><ul class="pans">${shades.map(s => `<li><i style="--c:${esc(s.hex || 'var(--bg)')}"></i>${esc(s.name)}<small>${esc(join(s.finish, i.also?.length && CATALOG[s.use || i.cat].label))}</small>${s.shift ? `<small>${esc(s.shift)}</small>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="note" style="margin-top:14px"><div class="stepper"><button data-act="step" data-id="${esc(id)}" data-by="-1" aria-label="One less">−</button>
       <div aria-live="polite"><b>${esc(tidy(num(i.qty)))}</b>${unit(i)}</div><button data-act="step" data-id="${esc(id)}" data-by="1" aria-label="One more">+</button></div>
       <label class="check"><input type="checkbox" data-change="low" data-id="${esc(id)}"${i.low ? ' checked' : ''}>Running low (shows in Wishlist)</label>
-      ${i.opened || c.noDates ? '' : `<button class="btn quiet wide" data-act="openedToday" data-id="${esc(id)}">I opened it today</button>`}</div>
+      ${makeup ? wearButton(i, 'wearItem') : ''}
+      ${isPalette(i) && catsOf(i).includes('eyeshadow') ? `<button class="btn quiet wide" data-act="lookWith" data-id="${esc(id)}">Make a look with it</button>` : ''}</div>
     ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}`);
 }
 
@@ -522,8 +549,7 @@ const countShades = () => {
 
 function itemForm(cat, i, back) {
   const c = CATALOG[cat], isNew = !i.id, makeup = MAKEUP.includes(cat);
-  const life = isNew && i.life === undefined ? c.life : i.life;
-  formPhoto = undefined; formCtx = { cat, id: i.id, back, wishId: i.wishId, lifeTouched: !isNew };
+  formPhoto = undefined; formCtx = { cat, id: i.id, back, wishId: i.wishId };
   const pal = 'data-when="kind" data-is="Palette"';
   openSheet(`${bar(isNew ? 'Add ' + c.one : 'Edit', '<button form="itemForm" type="submit">Save</button>', isNew && back ? 'Back' : 'Cancel')}
     <form id="itemForm" data-form="item" novalidate>
@@ -542,10 +568,6 @@ function itemForm(cat, i, back) {
         <div id="shades">${(i.shades || []).map(s => shadeRow(s, cat)).join('')}</div>
         <button type="button" class="btn quiet wide" data-act="addShade">Add a shade</button></div>` : ''}
       <label class="f"><span>${c.unit[1][0].toUpperCase() + c.unit[1].slice(1)} you have</span><input name="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty ?? 1)}"></label>
-      ${c.noDates ? '' : `<div class="pair"><label class="f"><span>Opened on</span><input type="date" name="opened" value="${esc(i.opened)}"></label>
-      <label class="f"><span>Good for</span><select name="life"><option value="">Not set</option>${[...new Set([...LIVES, num(life)])].filter(Boolean).sort((a, b) => a - b).map(n => `<option value="${n}"${n === num(life) ? ' selected' : ''}>${n} months</option>`).join('')}</select></label></div>
-      <p class="soft" style="margin:-6px 0 14px">Many packages show this in a small open jar symbol, such as 12M. The number filled in here is only a rough guide.</p>
-      <label class="f"><span>Printed expiry date, if it has one</span><input type="date" name="expires" value="${esc(i.expires)}"></label>`}
       <label class="f"><span>Where it's stored</span><input name="location" value="${esc(i.location)}" maxlength="200" data-list="dl-loc" autocomplete="off"></label>${suggest('dl-loc', past('location'))}
       <label class="f"><span>Notes</span><textarea name="notes" maxlength="4000">${esc(i.notes)}</textarea></label>
       <label class="check"><input type="checkbox" name="low"${i.low ? ' checked' : ''}>Running low</label>
@@ -575,8 +597,9 @@ async function saveItem(form, more) {
   const { cat, id, back, wishId } = formCtx, c = CATALOG[cat], el = form.elements;
   const shown = k => el[k] && !el[k].closest('[hidden]');
   const old = id ? item(id) : { id: uid(), added: Date.now() };
-  const next = { id: old.id, added: old.added, cat, qty: num(el.qty.value), low: el.low.checked, life: el.life ? num(el.life.value) || '' : old.life || '' };
-  for (const k of ['brand', 'product', 'opened', 'expires', 'location', 'notes']) next[k] = el[k] ? el[k].value.trim() : old[k] || '';
+  const next = { id: old.id, added: old.added, cat, qty: num(el.qty.value), low: el.low.checked };
+  if (old.worn) next.worn = old.worn;
+  for (const k of ['brand', 'product', 'location', 'notes']) next[k] = el[k].value.trim();
   next.shade = shown('shade') ? el.shade.value.trim() : '';
   next.hex = shown('hex') ? readColor(el.hex) : '';
   if (!next.shade && !next.product) {
@@ -597,7 +620,7 @@ async function saveItem(form, more) {
   if (!await commit(s => { s('items').put(next); savePhoto(s, next.id); if (wishId) { s('wishes').delete(wishId); s('photos').delete(wishId); } })) return;
   dirty = false;
   if (more) {
-    const like = { ...next, id: undefined, shade: '', hex: '', hex2: '', thumb: undefined, notes: '', low: false, qty: 1, opened: '', expires: '', shades: [] };
+    const like = { ...next, id: undefined, shade: '', hex: '', hex2: '', thumb: undefined, notes: '', low: false, qty: 1, worn: undefined, shades: [] };
     if (isPalette(next)) like.product = '';
     itemForm(cat, like, wishId ? null : back); toast(`${titleOf(next)} saved`);
     $('#itemForm').elements[isPalette(next) ? 'product' : 'shade'].focus();
@@ -678,15 +701,15 @@ async function backup() {
   readyBackup = null; meta.set('lastBackup', today()); render(); toast('Backup file created');
 }
 function checkBackup(b) {
-  const text = v => v === undefined || typeof v === 'string', hex = v => !v || HEX.test(v), day = v => !v || /^\d{4}-\d\d-\d\d$/.test(v);
+  const text = v => v === undefined || typeof v === 'string', hex = v => !v || HEX.test(v), days = v => v === undefined || (Array.isArray(v) && v.every(d => /^\d{4}-\d\d-\d\d$/.test(d)));
   const cats = v => v === undefined || (Array.isArray(v) && v.every(k => MAKEUP.includes(k)));
   const shades = v => v === undefined || (Array.isArray(v) && v.every(s => s && typeof s.name === 'string' && hex(s.hex) && text(s.finish) && text(s.shift) && (!s.use || MAKEUP.includes(s.use))));
   const ok = b && b.app === 'glam-stash' && b.version === 1 && STORES.every(s => Array.isArray(b[s]) && b[s].every(r => r && typeof r.id === 'string'))
     && b.items.every(i => Object.hasOwn(CATALOG, i.cat) && titleOf(i) && ['brand', 'product', 'shade', 'notes', 'location', 'thumb', ...CATALOG[i.cat].fields.map(f => f.k)].every(k => text(i[k]))
-      && hex(i.hex) && hex(i.hex2) && day(i.opened) && day(i.expires) && cats(i.also)
+      && hex(i.hex) && hex(i.hex2) && days(i.worn) && cats(i.also)
       && shades(i.shades))
     && b.wishes.every(w => typeof w.name === 'string' && text(w.link) && shades(w.shades) && (!w.cat || Object.hasOwn(CATALOG, w.cat)))
-    && b.looks.every(l => typeof l.name === 'string' && Array.isArray(l.shades) && l.shades.length && l.shades.every(s => s && typeof s.name === 'string' && HEX.test(s.hex)));
+    && b.looks.every(l => typeof l.name === 'string' && text(l.thumb) && days(l.worn) && Array.isArray(l.shades) && l.shades.length && l.shades.every(s => s && typeof s.name === 'string' && HEX.test(s.hex)));
   if (!ok) throw new Error('not a backup');
 }
 async function restore(file) {
@@ -705,7 +728,7 @@ const acts = {
   home: () => go({}),
   cat: el => go({ cat: el.dataset.cat }),
   all: () => go({ all: true }),
-  aged: () => go({ all: true, show: 'age' }),
+  resting: () => go({ all: true, show: 'rest' }),
   back: leave,
   add: () => ui.cat ? itemForm(ui.cat, {}, null) : pickCategory(),
   newItem: el => { const w = wish(el.parentElement.dataset.wish); return w ? gotWish(w, el.dataset.cat) : itemForm(el.dataset.cat, {}, () => pickCategory()); },
@@ -718,7 +741,19 @@ const acts = {
     await redrawItem(i.id);
     $(`[data-act=step][data-by="${by}"]`)?.focus({ preventScroll: true });
   },
-  openedToday: async el => { const i = item(el.dataset.id); await commit(s => s('items').put({ ...i, opened: today() })); await redrawItem(i.id); },
+  wearItem: async el => { const i = item(el.dataset.id); await commit(s => s('items').put(wearToday(i, !wornNow(i)))); await redrawItem(i.id); },
+  // Wearing a look counts for everything in it too.
+  wearLook: async el => {
+    const l = look(el.dataset.id), on = !wornNow(l), used = data.items.filter(i => l.shades.some(s => s.itemId === i.id));
+    await commit(s => { s('looks').put(wearToday(l, on)); used.forEach(i => s('items').put(wearToday(i, on))); });
+    const y = dlg.scrollTop; await showLook(look(l.id)); dlg.scrollTop = y;
+  },
+  lookWith: el => { mixFrom(el.dataset.id, ''); dlg.close(); sheet.innerHTML = ''; go({ tab: 'looks' }); },
+  dropLookPhoto: async el => {
+    if (!confirm('Remove this photo?')) return;
+    const l = look(el.dataset.id);
+    if (await commit(s => { s('looks').put({ ...l, thumb: undefined }); s('photos').delete(l.id); })) await showLook(look(l.id));
+  },
   deleteItem: async el => {
     const i = item(el.dataset.id);
     if (!confirm(`Delete ${titleOf(i)}? This can't be undone.`)) return;
@@ -735,9 +770,7 @@ const acts = {
     askFor('Restock', `How many of ${titleOf(i)} did you get?`, '<input name="value" type="number" inputmode="decimal" min="0" step="any" value="1">', async input => {
       const n = Number(input.value);
       if (!(n > 0 && isFinite(n))) { toast('Enter a number greater than zero.'); input.focus(); return; }
-      // If the old one was used up, the new one is unopened with its own dates.
-      const reset = num(i.qty) <= 0 ? { opened: '', expires: '' } : {};
-      if (await commit(s => s('items').put({ ...i, ...reset, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
+      if (await commit(s => s('items').put({ ...i, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
     });
   },
   pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
@@ -748,15 +781,16 @@ const acts = {
     dirty = true;
   },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },
-  lock: el => { const n = el.dataset.n; mix.locked[n] = !mix.locked[n]; render(); $(`[data-act=lock][data-n="${n}"]`).focus({ preventScroll: true }); },
+  lock: el => { const n = el.dataset.n, set = n in FACE ? mix.keep : mix.locked; set[n] = !set[n]; render(); $(`[data-act=lock][data-n="${n}"]`).focus({ preventScroll: true }); },
   saveLook: () => askFor('Save look', 'Name', `<input name="value" value="Look ${data.looks.length + 1}" maxlength="200" autocomplete="off">`, async input => {
     const name = input.value.trim();
     if (!name) { toast('Give it a name first.'); input.focus(); return; }
-    const shades = mix.shades.map((s, n) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, from: s.from, spot: spotsNow()[n] }));
+    const keep = (s, spot) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, from: s.from, spot });
+    const shades = [...mix.shades.map((s, n) => keep(s, spotsNow()[n])), ...Object.keys(FACE).filter(k => mix.face[k]).map(k => keep(mix.face[k], FACE[k]))];
     if (await commit(s => s('looks').put({ id: uid(), added: Date.now(), name, shades }))) { dirty = false; closeSheet(); toast(`${name} saved`); }
   }),
-  openLook: el => showLook(data.looks.find(l => l.id === el.dataset.id)),
-  deleteLook: async el => { if (confirm("Delete this look? This can't be undone.") && await commit(s => s('looks').delete(el.dataset.id))) { closeSheet(); toast('Look deleted'); } },
+  openLook: el => showLook(look(el.dataset.id)),
+  deleteLook: async el => { if (confirm("Delete this look? This can't be undone.") && await commit(s => { s('looks').delete(el.dataset.id); s('photos').delete(el.dataset.id); })) { closeSheet(); toast('Look deleted'); } },
   newWish: () => wishForm({}),
   overlap: el => showOverlap(el.dataset.id),
   openNear: async el => { const { id, wish: w } = el.dataset; await showItem(id); goBack = () => showOverlap(w); },
@@ -797,14 +831,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'mixFrom') { mixFrom(t.value, mix.from2); render(); }
   if (t.id === 'mixFrom2') { mixFrom(mix.from, t.value); render(); }
   if (t.matches('[data-finish]')) $('[data-shift]', t.closest('.shade')).hidden = !shifty(t.value);
-  if (t.closest('#itemForm')) {
-    applyWhen($('#itemForm'));
-    if (t.name === 'life') formCtx.lifeTouched = true;
-    if (['formula', 'kind'].includes(t.name) && t.form.elements.life && !formCtx.lifeTouched) {
-      const c = CATALOG[formCtx.cat], el = t.form.elements;
-      el.life.value = c.lifeBy?.[el.formula?.value] || c.lifeBy?.[el.kind?.value] || c.life || '';
-    }
-  }
+  if (t.closest('#itemForm')) applyWhen($('#itemForm'));
   if (t.closest('#wishForm') && t.name === 'cat') {
     formCtx.cat = t.value;
     document.querySelectorAll('[data-finish]').forEach(f => { f.innerHTML = options(finishesFor(t.value), f.value, 'Finish'); });
@@ -812,6 +839,11 @@ document.addEventListener('change', async e => {
   if (t.id === 'photo' && t.files[0]) {
     try { formPhoto = await readPhoto(t.files[0]); dirty = true; $('#photoBox').innerHTML = photoInner(formPhoto.thumb); $('#tapper').innerHTML = ''; }
     catch { toast('That photo could not be opened. Try another one.'); }
+  }
+  if (t.id === 'lookPhoto' && t.files[0]) {
+    let p;
+    try { p = await readPhoto(t.files[0]); } catch { toast('That photo could not be opened. Try another one.'); return; }
+    if (await commit(s => { s('looks').put({ ...look(id), thumb: p.thumb }); s('photos').put({ id, data: p.full }); })) { render(); await showLook(look(id)); toast('Photo saved'); }
   }
   if (t.id === 'restore' && t.files[0]) { await restore(t.files[0]); t.value = ''; }
   if (t.dataset.change === 'low') { await commit(s => s('items').put({ ...item(id), low: t.checked })); render(); }
