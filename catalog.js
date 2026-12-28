@@ -57,7 +57,7 @@ const CATALOG = {
     icon: '<path d="M7 12h10v8.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M9 12V6.5l6-4V12M7 16h10"/>',
     fields: [
       { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Lipstick', 'Liquid lipstick', 'Lip gloss', 'Lip liner', 'Lip oil', 'Lip stain', 'Tinted balm', 'Lip balm', PALETTE], def: 'Lipstick', top: true },
-      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Cream', 'Glossy', 'Sheer', 'Shimmer', 'Metallic', 'Glitter'], not: single },
+      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Cream', 'Glossy', 'Sheer', 'Shimmer', 'Frost', 'Glitter'], not: single },
       { k: 'undertone', label: 'Undertone', type: 'select', opts: ['Warm', 'Cool', 'Neutral'], not: single }
     ]
   },
