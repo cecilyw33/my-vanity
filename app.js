@@ -744,7 +744,7 @@ const acts = {
   useReady: el => {
     const p = READY[el.dataset.n];
     const from = formCtx.cat;
-    itemForm(p.cat || 'eyeshadow', { kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[p.cat || 'eyeshadow'].fields.find(f => f.k === 'formula').opts[0], also: p.also || [], shades: readyShades(p) }, () => pickReady(from));
+    itemForm(from, { kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[from].fields.find(f => f.k === 'formula').opts[0], also: readyCats(p).filter(k => k !== from), shades: readyShades(p) }, () => pickReady(from));
     dirty = true;
   },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },

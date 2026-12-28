@@ -12,7 +12,7 @@ const tidy = n => String(Math.round(n * 100) / 100);
 const join = (...parts) => parts.filter(Boolean).join(' · ');
 
 const PALETTE = 'Palette';
-const MAKEUP = ['eyeshadow', 'blush', 'highlighter', 'lips']; // a palette can hold more than one of these
+const MAKEUP = ['eyeshadow', 'blush', 'bronzer', 'highlighter', 'lips']; // a palette can hold more than one of these
 const single = ['kind', [PALETTE]];
 
 const CATALOG = {
@@ -44,6 +44,16 @@ const CATALOG = {
       { k: 'undertone', label: 'Undertone', type: 'select', opts: ['Warm', 'Cool', 'Neutral'], not: single }
     ]
   },
+  bronzer: {
+    label: 'Bronzer', one: 'bronzer', color: '#564787', ink: '#fff', unit: ['item', 'items'], facets: ['formula', 'finish'], life: 24, lifeBy: { Cream: 12, Liquid: 12, Stick: 12 },
+    icon: '<circle cx="12" cy="12" r="4.6"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/>',
+    fields: [
+      { k: 'kind', label: 'Single or palette', short: 'Type', type: 'select', opts: ['Single', PALETTE], def: 'Single', top: true },
+      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Shimmer'], not: single },
+      { k: 'formula', label: 'Formula', type: 'select', opts: ['Powder', 'Cream', 'Liquid', 'Stick'] },
+      { k: 'undertone', label: 'Undertone', type: 'select', opts: ['Warm', 'Cool', 'Neutral'], not: single }
+    ]
+  },
   highlighter: {
     label: 'Highlighter', one: 'highlighter', color: '#7ac74f', ink: '#1c1533', unit: ['item', 'items'], facets: ['formula', 'finish'], life: 24, lifeBy: { Cream: 12, Liquid: 12, Stick: 12 },
     icon: '<path d="M10 4c1 5.5 2.5 7 8 8-5.5 1-7 2.5-8 8-1-5.5-2.5-7-8-8 5.5-1 7-2.5 8-8z"/><path d="M19 2.5v5M16.5 5h5M19.5 17v4M17.5 19h4"/>',
@@ -54,7 +64,7 @@ const CATALOG = {
     ]
   },
   lips: {
-    label: 'Lips', one: 'lip product', color: '#564787', ink: '#fff', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 12,
+    label: 'Lips', one: 'lip product', color: '#dbcbd8', ink: '#1c1533', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 12,
     icon: '<path d="M7 12h10v8.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M9 12V6.5l6-4V12M7 16h10"/>',
     fields: [
       { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Lipstick', 'Liquid lipstick', 'Lip gloss', 'Lip liner', 'Lip oil', 'Lip stain', 'Tinted balm', 'Lip balm', PALETTE], def: 'Lipstick', top: true },
@@ -63,7 +73,7 @@ const CATALOG = {
     ]
   },
   gel: {
-    label: 'Gel polish', one: 'gel polish', color: '#dbcbd8', ink: '#1c1533', unit: ['bottle', 'bottles'], facets: ['kind', 'finish'], life: 24,
+    label: 'Gel polish', one: 'gel polish', color: '#564787', ink: '#fff', unit: ['bottle', 'bottles'], facets: ['kind', 'finish'], life: 24,
     shadeLabel: 'Shade name or number', productLabel: 'Collection or product name',
     icon: '<path d="M9.5 2h5l.8 8H8.7z"/><path d="M7.5 10h9a2.5 2.5 0 0 1 2.5 2.5V19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6.5A2.5 2.5 0 0 1 7.5 10z"/><path d="M5 15.5c3-1.5 5 1.5 8 0s4-1 6-.5"/>',
     fields: [
