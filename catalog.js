@@ -20,6 +20,8 @@ const CATALOG = {
     fields: [
       { k: 'kind', label: 'Single or palette', short: 'Type', type: 'select', opts: ['Single', PALETTE], def: 'Single', top: true },
       { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Shimmer', 'Metallic', 'Glitter', 'Duochrome', 'Multichrome'], not: single },
+      { k: 'hex2', label: 'Shifts to', type: 'color', when: ['finish', ['Duochrome', 'Multichrome']] },
+      { k: 'shift', label: 'Color shift', type: 'text', when: ['finish', ['Duochrome', 'Multichrome']] },
       { k: 'formula', label: 'Formula', type: 'select', opts: ['Pressed powder', 'Loose powder', 'Cream', 'Liquid', 'Stick'] }
     ]
   },

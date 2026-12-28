@@ -228,7 +228,7 @@ function mixFrom(from, from2) {
 }
 function shadowPool() {
   return data.items.filter(i => !mix.from || i.id === mix.from || i.id === mix.from2).flatMap(i => (isPalette(i) ? shadesOf(i).filter(s => (s.use || i.cat) === 'eyeshadow') : i.cat === 'eyeshadow' ? colorsOf(i) : [])
-    .filter(s => s.hex).map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
+    .filter(s => s.hex).map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', shift: s.shift || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
 }
 function hsl(hex) {
   const [r, g, b] = [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16) / 255), mx = Math.max(r, g, b), c = mx - Math.min(r, g, b);
@@ -535,7 +535,7 @@ function field(f, i, cat) {
 }
 function applyWhen(form) {
   form.querySelectorAll('[data-when]').forEach(el => {
-    const ctl = form.elements[el.dataset.when], hit = !!ctl && el.dataset.is.split('|').includes(ctl.value);
+    const ctl = form.elements[el.dataset.when], hit = !!ctl && !ctl.closest('[hidden]') && el.dataset.is.split('|').includes(ctl.value);
     el.hidden = 'not' in el.dataset ? hit : !hit;
   });
   const label = $('#productLabel');
@@ -570,8 +570,7 @@ function itemForm(cat, i, back) {
   const pal = 'data-when="kind" data-is="Palette"';
   openSheet(`${bar(isNew ? 'Add ' + c.one : 'Edit', '<button form="itemForm" type="submit">Save</button>', isNew && back ? 'Back' : 'Cancel')}
     <form id="itemForm" data-form="item" novalidate>
-      ${isNew && cat === 'eyeliner' && !i.shade ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made eyeliner</button>' : ''}
-      ${isNew && !i.shades && READY.some(p => readyCats(p).includes(cat)) ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made palette</button>' : ''}
+      ${isNew && !i.shades && !(i.shade && i.hex) && [...READY.flatMap(readyCats), ...SINGLES.map(s => s.cat)].includes(cat) ? `<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made ${c.one}</button>` : ''}
       ${c.fields.filter(f => f.top).map(f => field(f, i, cat)).join('')}
       <label class="f"><span>Brand</span><input name="brand" value="${esc(i.brand)}" maxlength="200" data-list="dl-brand" autocomplete="off"></label>
       <label class="f"${makeup ? ` ${pal} data-not` : ''}><span>${c.shadeLabel || 'Shade name'}</span><input name="shade" value="${esc(i.shade)}" maxlength="200" autocomplete="off"></label>
@@ -597,17 +596,11 @@ function itemForm(cat, i, back) {
 // Palettes the app already knows. Picking one fills in the form, ready to check and save.
 const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
 function pickReady(cat) {
-  openSheet(`${bar('Ready-made palettes', undefined, 'Back')}<ul class="list">${READY.map((p, n) => {
-    if (!readyCats(p).includes(cat)) return '';
-    const have = data.items.some(i => i.product === p.product && i.brand === p.brand);
-    return `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade'), have && 'Already in your stash'))}</span></span></button></li>`;
-  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm(cat, {}, null));
-}
-function pickLinerReady() {
-  openSheet(`${bar('Ready-made eyeliners', undefined, 'Back')}<ul class="list">${LINERS.map((l, n) => {
-    const have = data.items.some(i => i.cat === 'eyeliner' && i.brand === l.brand && i.shade === l.shade);
-    return `<li><button class="row" data-act="useLiner" data-n="${n}"><span class="sw" style="--c:${esc(paint(l))}"></span><span class="main"><span class="name">${esc(l.shade)}</span><span class="sub">${esc(join(l.brand, l.product, l.finish, l.shift))}</span>${have ? '<span class="sub">Already in your stash</span>' : ''}</span></button></li>`;
-  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm('eyeliner', {}, null));
+  const have = '<span class="sub">Already in your stash</span>', own = f => data.items.some(f) ? have : '';
+  const pals = READY.map((p, n) => !readyCats(p).includes(cat) ? '' : `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade')))}</span>${own(i => i.product === p.product && i.brand === p.brand)}</span></button></li>`).join('');
+  const singles = SINGLES.map((s, n) => s.cat !== cat ? '' : `<li><button class="row" data-act="useSingle" data-n="${n}"><span class="sw" style="--c:${esc(paint(s))}"></span><span class="main"><span class="name">${esc(s.shade)}</span><span class="sub">${esc(join(s.brand, s.product, s.finish, s.shift))}</span>${own(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade)}</span></button></li>`).join('');
+  openSheet(`${bar('Ready-made ' + CATALOG[cat].label.toLowerCase(), undefined, 'Back')}${singles ? `${pals ? '<h2>Singles</h2>' : ''}<ul class="list">${singles}</ul>` : ''}${pals ? `${singles ? '<h2>Palettes</h2>' : ''}<ul class="list">${pals}</ul>` : ''}
+    <p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm(cat, {}, null));
 }
 function pickCategory(wishId = '') {
   openSheet(`${bar('What are you adding?')}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
@@ -797,8 +790,8 @@ const acts = {
       if (await commit(s => s('items').put({ ...i, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
     });
   },
-  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) formCtx.cat === 'eyeliner' ? pickLinerReady() : pickReady(formCtx.cat); },
-  useLiner: el => { itemForm('eyeliner', { kind: 'Gel pencil', ...LINERS[el.dataset.n] }, pickLinerReady); dirty = true; },
+  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
+  useSingle: el => { const s = SINGLES[el.dataset.n]; itemForm(s.cat, { ...s }, () => pickReady(s.cat)); dirty = true; },
   useReady: el => {
     const p = READY[el.dataset.n];
     const from = formCtx.cat;

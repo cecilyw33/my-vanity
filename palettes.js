@@ -123,12 +123,24 @@ const READY = [
     ['Sand Castle', '#b48a70', 'Metallic'], ["Mint'd Mojito", '#b9dcdc', 'Metallic']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
-/* Ready-made eyeliners. hex2 is the color it shifts to. */
-const LINERS = [
-  { brand: 'ColourPop', product: 'Crème Gel Liner', shade: 'Joy Ride', finish: 'Matte', hex: '#5a1626', waterproof: 'Yes' },
-  { brand: 'Fenty Beauty', product: "Chrome Catch'r Shade-Shifting Gel Eyeliner", shade: "Anoma'lit", finish: 'Multichrome', hex: '#6f4a7c', hex2: '#6a8c4a', shift: 'Purple to green' },
-  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Buzz', finish: 'Multichrome', hex: '#2f7fa6', hex2: '#5a3d98', shift: 'Teal blue to purple', waterproof: 'Yes' },
-  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Chroma', finish: 'Multichrome', hex: '#b4c0dc', hex2: '#dba6bf', shift: 'Icy blue to pink', waterproof: 'Yes' },
-  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Phoenix', finish: 'Multichrome', hex: '#d6cc98', hex2: '#b7d2bf', shift: 'Gold to green-gold to soft aqua', waterproof: 'Yes' },
-  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Rhea', finish: 'Multichrome', hex: '#6f8f2a', hex2: '#1f7d4c', shift: 'Olive green to emerald', waterproof: 'Yes' }
+/* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found. */
+const SINGLES = [
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'ColourPop', product: 'Crème Gel Liner', shade: 'Joy Ride', finish: 'Matte', hex: '#5a1626', waterproof: 'Yes' },
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Fenty Beauty', product: "Chrome Catch'r Shade-Shifting Gel Eyeliner", shade: "Anoma'lit", finish: 'Multichrome', hex: '#6f4a7c', hex2: '#6a8c4a', shift: 'Purple to green' },
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Buzz', finish: 'Multichrome', hex: '#2f7fa6', hex2: '#5a3d98', shift: 'Teal blue to purple', waterproof: 'Yes' },
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Chroma', finish: 'Multichrome', hex: '#b4c0dc', hex2: '#dba6bf', shift: 'Icy blue to pink', waterproof: 'Yes' },
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Phoenix', finish: 'Multichrome', hex: '#d6cc98', hex2: '#b7d2bf', shift: 'Gold to green-gold to soft aqua', waterproof: 'Yes' },
+  { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Rhea', finish: 'Multichrome', hex: '#6f8f2a', hex2: '#1f7d4c', shift: 'Olive green to emerald', waterproof: 'Yes' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'about-face', product: 'Matte Fluid Eye Paint', shade: 'Sweet Disposition', finish: 'Matte', formula: 'Liquid', hex: '#3767d6' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Beauty Creations', product: 'Riding Solo Single Shadow', shade: 'Alien Suit', finish: 'Shimmer', formula: 'Pressed powder', hex: '#68a583' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Beauty Creations', product: 'Riding Solo Single Shadow', shade: 'See U In Space', finish: 'Metallic', formula: 'Pressed powder', hex: '#b7b1a7' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Moira', product: 'Chroma Light Shadow', shade: 'Renegade', finish: 'Duochrome', formula: 'Pressed powder', hex: '#a0658f', hex2: '#7f88c4', shift: 'Pink-purple to blue' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Moira', product: 'Chroma Light Shadow', shade: 'Summer Dream', finish: 'Duochrome', formula: 'Pressed powder', hex: '#a8616a', hex2: '#8fb3b0', shift: 'Warm pink to silvery blue-green' },
+  { cat: 'blush', kind: 'Single', brand: 'Canmake', product: 'Cream Cheek (Pearl Type)', shade: 'P07 Strawberry Candy', finish: 'Shimmer', formula: 'Cream', hex: '#ee9aae' },
+  { cat: 'lips', kind: 'Lip liner', brand: 'AOA Studio', product: 'Cosmic Cowgirl Lip Liner', shade: 'Moon Shoes', finish: 'Matte', hex: '#b2494f' },
+  { cat: 'lips', kind: 'Lip gloss', brand: 'fwee', product: '3D Voluming Gloss', shade: 'B12 Cherry Cola 70%', finish: 'Glossy', hex: '#6e1626' },
+  { cat: 'lips', kind: 'Lip liner', brand: 'Ioni', product: 'Lip Pencil', shade: 'True Brown', finish: 'Matte', hex: '#7a4f3e' },
+  { cat: 'lips', kind: 'Lipstick', brand: 'NYX', product: 'Lip Lingerie Push-Up', shade: 'Exotic', finish: 'Matte', undertone: 'Warm', hex: '#7f2526' },
+  { cat: 'lips', kind: 'Lipstick', brand: 'Revlon', product: 'Super Lustrous Lipstick', shade: 'Rum Raisin', finish: 'Cream', hex: '#7d3b3e' },
+  { cat: 'lips', kind: 'Lip oil', brand: 'Revolution', product: 'Pout Lip Oil', shade: 'Midnight Black', finish: 'Sheer', hex: '#2b2b2d' }
 ];
