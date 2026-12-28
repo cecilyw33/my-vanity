@@ -141,7 +141,13 @@ const READY = [
     ['Jude: royal blue', '#2448c8'], ['Jude: light blue', '#5f90e6'], ['Nellie: mint green', '#98ec94'], ['Nellie: strawberry pink', '#f59cc4'],
     ['Daphne: orange', '#f8702a'], ['Daphne: lilac', '#b58ce0'], ['Olive: aqua', '#5cd6cc'], ['Olive: lime', '#a4ea58'],
     ['Ziggy: dark red', '#8a1e28'], ['Ziggy: sky blue', '#8cc6ee'], ['Charlie: brown', '#9a6230'], ['Charlie: white', '#f0ece6'],
-    ['Pippa: black', '#1c1c20'], ['Pippa: white', '#eceef0'], ['Billie: magenta', '#c836b4'], ['Billie: yellow', '#e4f45c']] }
+    ['Pippa: black', '#1c1c20'], ['Pippa: white', '#eceef0'], ['Billie: magenta', '#c836b4'], ['Billie: yellow', '#e4f45c']] },
+  // The box numbers the shades and gives no names, so the color words are ours.
+  { brand: "Juvia's Place", product: 'The Coffee Shop', shades: [
+    ['1: brick', '#8d4030'], ['2: mauve taupe', '#7a6163', 'Shimmer'], ['3: auburn', '#7c3018', 'Matte'], ['4: cream', '#e0c8a8', 'Matte'],
+    ['5: copper', '#b8664a', 'Shimmer'], ['6: burnt orange', '#91481d', 'Matte'], ['7: plum black', '#35252a', 'Matte'], ['8: champagne taupe', '#a68d82', 'Shimmer'],
+    ['9: cool brown', '#56433a', 'Matte'], ['10: espresso', '#3a2220', 'Matte'], ['11: rosy brown', '#6e5350', 'Shimmer'], ['12: tan', '#a5783f', 'Matte'],
+    ['13: bronze', '#9a6c45', 'Shimmer'], ['14: red brown', '#52261c', 'Matte'], ['15: soft black', '#3c302e', 'Shimmer'], ['16: taupe', '#82695e', 'Shimmer']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
 /* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found. */
