@@ -206,11 +206,18 @@ function byColor(list, q) {
    and the mood decides which hues may sit next to each other. */
 const SPOTS = {
   'Inner corner': { l: .84, glow: true }, 'Lid': { l: .58, glow: true }, 'Crease': { l: .55, glow: false },
+  'Light crease': { l: .68, glow: false }, 'Middle crease': { l: .52, glow: false }, 'Deep crease': { l: .37, glow: false },
   'Outer corner': { l: .24, glow: false }, 'Pop of color': { l: .5, vivid: true }
 };
-const SPOTS_FOR = { 3: ['Lid', 'Crease', 'Outer corner'], 4: ['Inner corner', 'Lid', 'Crease', 'Outer corner'], 5: Object.keys(SPOTS) };
+const CREASES = { 1: ['Crease'], 2: ['Light crease', 'Deep crease'], 3: ['Light crease', 'Middle crease', 'Deep crease'] };
+// Only four spots are not crease, so bigger looks need more crease shades.
+const creases = () => Math.max(mix.n - 4, Math.min(mix.creases, mix.n - 1));
+function spotsNow() {
+  const c = creases(), rest = ['Lid', 'Outer corner', 'Inner corner', 'Pop of color'].slice(0, mix.n - c);
+  return ['Inner corner', 'Lid', ...CREASES[c], 'Outer corner', 'Pop of color'].filter(s => s.includes('rease') || rest.includes(s));
+}
 const MOODS = ['Surprise me', 'Everyday neutrals', 'One color', 'Soft blend', 'Bold contrast'];
-const mix = { n: 4, mood: MOODS[0], from: '', shades: [], locked: [] };
+const mix = { n: 4, creases: 1, mood: MOODS[0], from: '', shades: [], locked: [] };
 function shadowPool() {
   return data.items.filter(i => !mix.from || i.id === mix.from).flatMap(i => (isPalette(i) ? shadesOf(i).filter(s => (s.use || i.cat) === 'eyeshadow') : i.cat === 'eyeshadow' ? colorsOf(i) : [])
     .filter(s => s.hex).map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
@@ -224,7 +231,7 @@ function draw(list) { // a random pick where better scores come up more often
   return (list.find(x => (t -= x.w) <= 0) || list[list.length - 1])?.s;
 }
 function shuffleLook() {
-  const all = shadowPool(), spots = SPOTS_FOR[mix.n], before = mix.shades;
+  const all = shadowPool(), spots = spotsNow(), before = mix.shades;
   const next = spots.map((_, n) => mix.locked[n] && before[n] || null);
   const used = new Set(next.filter(Boolean).map(s => s.key));
   const mood = mix.mood === MOODS[0] ? MOODS[1 + Math.floor(Math.random() * 4)] : mix.mood;
@@ -249,6 +256,10 @@ function shuffleLook() {
     next[n] = draw(list);
     if (next[n]) used.add(next[n].key);
   });
+  // Crease shades run from lighter to deeper so they blend. A kept shade stays kept if it moves.
+  const at = spots.flatMap((s, n) => s.includes('rease') ? [n] : []);
+  const sorted = at.map(n => ({ s: next[n], lock: !!mix.locked[n] })).sort((a, b) => a.s && b.s ? lightness(b.s.hex) - lightness(a.s.hex) : 0);
+  at.forEach((n, k) => { next[n] = sorted[k].s; mix.locked[n] = sorted[k].lock; });
   mix.shades = next;
 }
 // Black or white, whichever is easier to read on that color.
@@ -266,10 +277,11 @@ function vLooks() {
   if (all.length >= mix.n && (mix.shades.length !== mix.n || mix.shades.some(s => !s))) shuffleLook();
   const ready = all.length >= mix.n;
   view.innerHTML = `<div class="head"><h1>Looks</h1>${ready ? '<button class="btn quiet" data-act="saveLook">Save look</button>' : ''}</div>
-    <div class="filters"><select id="mixMood" aria-label="Mood">${options(MOODS, mix.mood)}</select>
-      <select id="mixN" aria-label="How many shades">${[3, 4, 5].map(n => `<option value="${n}"${n === mix.n ? ' selected' : ''}>${n} shades</option>`).join('')}</select>
+    <div class="filters"><select id="mixMood" aria-label="Mood" style="flex-basis:100%">${options(MOODS, mix.mood)}</select>
+      <select id="mixN" aria-label="How many shades">${[3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === mix.n ? ' selected' : ''}>${n} shades</option>`).join('')}</select>
+      <select id="mixCrease" aria-label="How many crease shades">${[1, 2, 3].filter(c => c >= mix.n - 4 && c < mix.n).map(c => `<option value="${c}"${c === creases() ? ' selected' : ''}>${plural(c, 'crease', 'creases')}</option>`).join('')}</select>
       ${owned.length ? `<select id="mixFrom" aria-label="Which eyeshadows to use" style="flex-basis:100%"><option value="">Use all my eyeshadows</option>${owned.sort(byName).map(i => `<option value="${esc(i.id)}"${i.id === mix.from ? ' selected' : ''}>Only ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}</div>
-    ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, SPOTS_FOR[mix.n][n], `<button data-act="lock" data-n="${n}" aria-pressed="${!!mix.locked[n]}" aria-label="Keep ${esc(s.name)}">${LOCK(mix.locked[n])}</button>`)).join('')}</ul>
+    ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, spotsNow()[n], `<button data-act="lock" data-n="${n}" aria-pressed="${!!mix.locked[n]}" aria-label="Keep ${esc(s.name)}">${LOCK(mix.locked[n])}</button>`)).join('')}</ul>
       <button class="btn wide" data-act="shuffle">Shuffle</button><p class="soft">Tap a lock to keep that shade while the others change.</p>`
       : `<div class="empty"><strong>Not enough colors yet</strong>${mix.from ? `This palette needs at least ${mix.n} shades with a color.` : `Add at least ${mix.n} eyeshadows with a color, or one palette with its shades, and this will put looks together for you.`}</div>`}
     ${data.looks.length ? `<h2>Saved looks</h2><ul class="list">${[...data.looks].sort((a, b) => b.added - a.added).map(l => `<li><button class="row" data-act="openLook" data-id="${esc(l.id)}"><span class="sw" style="width:84px;--c:${esc(stripes(l.shades.map(s => s.hex)))}"></span><span class="main"><span class="name">${esc(l.name)}</span><span class="sub">${esc(l.shades.map(s => s.name).join(', '))}</span></span></button></li>`).join('')}</ul>` : ''}`;
@@ -445,6 +457,7 @@ function itemForm(cat, i, back) {
   const pal = 'data-when="kind" data-is="Palette"';
   openSheet(`${bar(isNew ? 'Add ' + c.one : 'Edit', '<button form="itemForm" type="submit">Save</button>', isNew && back ? 'Back' : 'Cancel')}
     <form id="itemForm" data-form="item" novalidate>
+      ${isNew && cat === 'eyeshadow' && !i.shades ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made palette</button>' : ''}
       ${c.fields.filter(f => f.top).map(f => field(f, i, cat)).join('')}
       <label class="f"><span>Brand</span><input name="brand" value="${esc(i.brand)}" maxlength="200" data-list="dl-brand" autocomplete="off"></label>
       <label class="f"${makeup ? ` ${pal} data-not` : ''}><span>${c.shadeLabel || 'Shade name'}</span><input name="shade" value="${esc(i.shade)}" maxlength="200" autocomplete="off"></label>
@@ -470,6 +483,13 @@ function itemForm(cat, i, back) {
       ${isNew ? '<button class="btn quiet wide" type="submit" value="more">Save and add another like it</button>' : `<button class="btn danger wide" type="button" data-act="deleteItem" data-id="${esc(i.id)}">Delete this ${c.one}</button>`}
     </form>`, back);
   applyWhen($('#itemForm')); countShades();
+}
+// Palettes the app already knows. Picking one fills in the form, ready to check and save.
+function pickReady() {
+  openSheet(`${bar('Ready-made palettes', undefined, 'Back')}<ul class="list">${READY.map((p, n) => {
+    const have = data.items.some(i => i.product === p.product && i.brand === p.brand);
+    return `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade'), have && 'Already in your stash'))}</span></span></button></li>`;
+  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm('eyeshadow', {}, null));
 }
 function pickCategory(wishId = '') {
   openSheet(`${bar('What are you adding?')}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
@@ -647,12 +667,18 @@ const acts = {
       if (await commit(s => s('items').put({ ...i, ...reset, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
     });
   },
+  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(); },
+  useReady: el => {
+    const p = READY[el.dataset.n];
+    itemForm('eyeshadow', { kind: PALETTE, brand: p.brand, product: p.product, formula: 'Pressed powder', shades: p.shades.map(([name, hex, finish = '']) => ({ name, hex, finish, use: 'eyeshadow' })) }, pickReady);
+    dirty = true;
+  },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },
   lock: el => { const n = el.dataset.n; mix.locked[n] = !mix.locked[n]; render(); $(`[data-act=lock][data-n="${n}"]`).focus({ preventScroll: true }); },
   saveLook: () => askFor('Save look', 'Name', `<input name="value" value="Look ${data.looks.length + 1}" maxlength="200" autocomplete="off">`, async input => {
     const name = input.value.trim();
     if (!name) { toast('Give it a name first.'); input.focus(); return; }
-    const shades = mix.shades.map((s, n) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, from: s.from, spot: SPOTS_FOR[mix.n][n] }));
+    const shades = mix.shades.map((s, n) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, from: s.from, spot: spotsNow()[n] }));
     if (await commit(s => s('looks').put({ id: uid(), added: Date.now(), name, shades }))) { dirty = false; closeSheet(); toast(`${name} saved`); }
   }),
   openLook: el => showLook(data.looks.find(l => l.id === el.dataset.id)),
@@ -691,11 +717,15 @@ document.addEventListener('change', async e => {
   if (['f0', 'f1', 'family', 'show', 'sort'].includes(t.id)) { ui[t.id] = t.value; if (t.id !== 'sort') t.classList.toggle('on', !!t.value); results(); }
   if (t.id === 'mixMood') { mix.mood = t.value; shuffleLook(); render(); }
   if (t.id === 'mixN') { mix.n = Number(t.value); mix.shades = []; mix.locked = []; render(); }
+  if (t.id === 'mixCrease') { mix.creases = Number(t.value); mix.shades = []; mix.locked = []; render(); }
   if (t.id === 'mixFrom') { mix.from = t.value; mix.shades = []; mix.locked = []; render(); }
   if (t.closest('#itemForm')) {
     applyWhen($('#itemForm'));
     if (t.name === 'life') formCtx.lifeTouched = true;
-    if (t.name === 'formula' && !formCtx.lifeTouched) { const c = CATALOG[formCtx.cat]; t.form.elements.life.value = c.lifeBy?.[t.value] || c.life; }
+    if (['formula', 'kind'].includes(t.name) && !formCtx.lifeTouched) {
+      const c = CATALOG[formCtx.cat], el = t.form.elements;
+      el.life.value = c.lifeBy?.[el.formula?.value] || c.lifeBy?.[el.kind?.value] || c.life || '';
+    }
   }
   if (t.id === 'photo' && t.files[0]) {
     try { formPhoto = await readPhoto(t.files[0]); dirty = true; $('#photoBox').innerHTML = photoInner(formPhoto.thumb); $('#tapper').innerHTML = ''; }

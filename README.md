@@ -3,6 +3,7 @@
 A small offline web app for tracking makeup, gel polish and nail pigments. Everything you enter is stored on your own device.
 
 - `catalog.js`: the product types, their fields and the color families
+- `palettes.js`: ready-made palettes that fill in the form
 - `app.js`: the app
 - `sw.js`: offline support. Change `VERSION` whenever any app file changes.
 

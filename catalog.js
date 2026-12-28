@@ -24,6 +24,15 @@ const CATALOG = {
       { k: 'formula', label: 'Formula', type: 'select', opts: ['Pressed powder', 'Loose powder', 'Cream', 'Liquid', 'Stick'] }
     ]
   },
+  eyeliner: {
+    label: 'Eyeliner', one: 'eyeliner', color: '#119822', ink: '#1c1533', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 12, lifeBy: { 'Liquid pen': 6, Liquid: 6 },
+    icon: '<path d="M4 20l1.2-5L16.5 3.700a1.8 1.8 0 0 1 2.6 0l1.2 1.200a1.8 1.8 0 0 1 0 2.600L9 18.800z"/><path d="M5.2 15L9 18.800M14 6.200l3.8 3.8"/>',
+    fields: [
+      { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Pencil', 'Gel pencil', 'Liquid pen', 'Liquid', 'Gel pot', 'Cake'], def: 'Pencil', top: true },
+      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Shimmer', 'Metallic', 'Glitter', 'Neon', 'Duochrome'] },
+      { k: 'waterproof', label: 'Waterproof', type: 'select', opts: ['Yes', 'No'] }
+    ]
+  },
   blush: {
     label: 'Blush', one: 'blush', color: '#dbcbd8', ink: '#1c1533', unit: ['item', 'items'], facets: ['formula', 'finish'], life: 24, lifeBy: { Cream: 12, Liquid: 12, Stick: 12 },
     icon: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16.8C7.5 13.8 7 11.8 7 10.4a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 1.4-.5 3.4-5 6.4z"/>',
@@ -44,7 +53,7 @@ const CATALOG = {
     ]
   },
   lips: {
-    label: 'Lips', one: 'lip product', color: '#119822', ink: '#1c1533', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 12,
+    label: 'Lips', one: 'lip product', color: '#564787', ink: '#fff', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 12,
     icon: '<path d="M7 12h10v8.5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M9 12V6.5l6-4V12M7 16h10"/>',
     fields: [
       { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Lipstick', 'Liquid lipstick', 'Lip gloss', 'Lip liner', 'Lip oil', 'Lip stain', 'Tinted balm', 'Lip balm', PALETTE], def: 'Lipstick', top: true },
@@ -53,7 +62,7 @@ const CATALOG = {
     ]
   },
   gel: {
-    label: 'Gel polish', one: 'gel polish', color: '#564787', ink: '#fff', unit: ['bottle', 'bottles'], facets: ['kind', 'finish'], life: 24,
+    label: 'Gel polish', one: 'gel polish', color: '#dbcbd8', ink: '#1c1533', unit: ['bottle', 'bottles'], facets: ['kind', 'finish'], life: 24,
     shadeLabel: 'Shade name or number', productLabel: 'Collection or product name',
     icon: '<path d="M9.5 2h5l.8 8H8.7z"/><path d="M7.5 10h9a2.5 2.5 0 0 1 2.5 2.5V19a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6.5A2.5 2.5 0 0 1 7.5 10z"/><path d="M5 15.5c3-1.5 5 1.5 8 0s4-1 6-.5"/>',
     fields: [
@@ -68,7 +77,7 @@ const CATALOG = {
   pigment: {
     label: 'Nail pigments', one: 'nail pigment', color: '#dbcbd8', ink: '#1c1533', tile: 'linear-gradient(120deg,#dbcbd8,#f2fdff 45%,#7ac74f)', unit: ['jar', 'jars'], facets: ['effect', 'base'],
     shadeLabel: 'Shade name or number', productLabel: 'Set or product name',
-    icon: '<path d="M5 6.5h14V10H5zM6.5 10h11l1 9a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19z"/><path d="M12 12.3c.4 2.200 1 2.800 3.200 3.200-2.200.4-2.800 1-3.200 3.200-.4-2.200-1-2.800-3.200-3.200 2.200-.4 2.800-1 3.200-3.200zM8 3.5h8"/>',
+    icon: '<path d="M5 6.5h14V10H5zM6.5 10h11l1 9a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19z"/><path d="M12 12.3c.4 2.2 1 2.8 3.2 3.2-2.2.4-2.8 1-3.2 3.2-.4-2.2-1-2.8-3.2-3.2 2.2-.4 2.8-1 3.2-3.200zM8 3.5h8"/>',
     fields: [
       { k: 'effect', label: 'Effect', type: 'select', opts: ['Chrome (mirror)', 'Color shift', 'Holographic', 'Aurora (glazed)', 'Pearl', 'Iridescent', 'Glitter', 'Neon', 'Glow in the dark', 'Color changing (heat)', 'Solid color'], def: 'Chrome (mirror)', top: true },
       { k: 'hex2', label: 'Shifts to', type: 'color', when: ['effect', ['Color shift', 'Holographic', 'Aurora (glazed)', 'Iridescent', 'Color changing (heat)']] },
