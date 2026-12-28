@@ -152,7 +152,7 @@ function vStash() {
   const fams = FAMILIES.filter((_, n) => items.some(i => shadesHere(i).some(s => familyOf(s.hex) === n)));
   if (!fams.includes(ui.family)) ui.family = '';
   view.innerHTML = `${home ? '' : '<button class="up" data-act="home">‹ All categories</button>'}
-    <div class="head">${home ? '<img class="logo" src="logo.svg" alt="">' : ''}<h1>${home ? 'Glam Stash' : ui.cat ? CATALOG[ui.cat].label : 'Everything'}</h1><button class="btn" data-act="add">Add</button></div>
+    <div class="head">${home ? '<img class="logo" src="logo.svg" alt="">' : ''}<h1>${home ? 'My Vanity' : ui.cat ? CATALOG[ui.cat].label : 'Everything'}</h1><button class="btn" data-act="add">Add</button></div>
     ${home ? installNote() + ageNote() + backupNote() : ''}
     ${items.length ? `<input type="search" id="q" placeholder="Search ${ui.cat ? esc(CATALOG[ui.cat].label.toLowerCase()) : 'shades, brands, finishes'}" aria-label="Search" value="${esc(ui.q)}" autocomplete="off">` : ''}
     ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : ''}</div>`
@@ -661,7 +661,7 @@ async function backup() {
   if (!readyBackup) {
     const out = { app: 'glam-stash', version: 1, saved: new Date().toISOString() };
     for (const s of STORES) out[s] = await readAll(s);
-    readyBackup = new File([JSON.stringify(out)], `glam-stash-backup-${today()}.json`, { type: 'application/json' });
+    readyBackup = new File([JSON.stringify(out)], `my-vanity-backup-${today()}.json`, { type: 'application/json' });
   }
   const file = readyBackup;
   if (navigator.canShare?.({ files: [file] })) {
@@ -692,7 +692,7 @@ function checkBackup(b) {
 async function restore(file) {
   let b;
   try { b = JSON.parse(await file.text()); checkBackup(b); }
-  catch { toast('That is not a Glam Stash backup file. Nothing was changed.'); return; }
+  catch { toast('That is not a My Vanity backup file. Nothing was changed.'); return; }
   if (!confirm(`Replace everything in the app with this backup?\n\nIt has ${contents(b)}. The ${contents(data)} in the app now will be removed.`)) return;
   if (await commit(s => STORES.forEach(n => { s(n).clear(); b[n].forEach(r => s(n).put(r)); }))) { render(); toast('Backup restored'); }
 }
@@ -881,7 +881,7 @@ document.addEventListener('keydown', e => {
   try { db = await openDB(); await reload(); render(); }
   catch (e) {
     console.error(e);
-    view.innerHTML = '<div class="empty"><strong>Glam Stash could not open its storage</strong>If you are in a private browsing window, open it in a regular one.</div>';
+    view.innerHTML = '<div class="empty"><strong>My Vanity could not open its storage</strong>If you are in a private browsing window, open it in a regular one.</div>';
     return;
   }
   navigator.storage?.persist?.().catch(() => {});
