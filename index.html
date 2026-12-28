@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glam Stash</title>
+<meta name="description" content="Track makeup, gel polish and nail pigments, stored on your own phone.">
+<meta name="theme-color" content="#f2fdff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17122a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glam Stash">
+<meta name="format-detection" content="telephone=no">
+<script>
+  // Apply the chosen look before anything is drawn. No choice means follow the phone.
+  function applyTheme() {
+    var t = null;
+    try { t = localStorage.getItem('glam-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = null;
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (m) {
+      m.content = (t || (m.media.indexOf('dark') > 0 ? 'dark' : 'light')) === 'dark' ? '#17122a' : '#f2fdff';
+    });
+    return t || 'auto';
+  }
+  applyTheme();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="logo-180.png">
+<link rel="icon" href="logo-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="view"></main>
+<nav class="tabs" aria-label="Main">
+  <button data-act="tab" data-tab="stash">Stash</button>
+  <button data-act="tab" data-tab="looks">Looks</button>
+  <button data-act="tab" data-tab="wishlist">Wishlist</button>
+  <button data-act="tab" data-tab="settings">Settings</button>
+</nav>
+<dialog id="dlg"><div id="sheet"></div></dialog>
+<noscript>Glam Stash needs JavaScript turned on.</noscript>
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Glam Stash
+
+A small offline web app for tracking makeup, gel polish and nail pigments. Everything you enter is stored on your own device.
+
+- `catalog.js`: the product types, their fields and the color families
+- `app.js`: the app
+- `sw.js`: offline support. Change `VERSION` whenever any app file changes.
+
+Storage names start with `glam-` (`glam-stash` database, `glam-stash-` caches, `glam-` settings) because other apps can share the same web address.
