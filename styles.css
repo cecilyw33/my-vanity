@@ -135,6 +135,8 @@ fieldset.f { border: 0; padding: 0; min-width: 0; }
 input[type=color] { width: 56px; height: 46px; flex: none; padding: 4px; }
 input[type=color].unset { opacity: .35; }
 .color .soft { flex: 1; }
+.row input[type=checkbox] { width: 24px; height: 24px; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
+.stick { position: sticky; bottom: 0; padding: 4px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--bg); }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .check input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--accent); }
 .photo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }

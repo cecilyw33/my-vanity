@@ -156,7 +156,7 @@ function vStash() {
     <div class="head">${home ? '<img class="logo" src="logo.svg" alt="">' : ''}<h1>${home ? 'My Vanity' : ui.cat ? CATALOG[ui.cat].label : 'Everything'}</h1><button class="btn" data-act="add">Add</button></div>
     ${home ? installNote() + restNote() + backupNote() : ''}
     ${items.length ? `<input type="search" id="q" placeholder="Search ${ui.cat ? esc(CATALOG[ui.cat].label.toLowerCase()) : 'shades, brands, finishes'}" aria-label="Search" value="${esc(ui.q)}" autocomplete="off">` : ''}
-    ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : ''}</div>`
+    ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : '<button class="btn" data-act="many">Tick off what I own</button>'}</div>`
     : items.length ? `<div class="filters">${facets.join('')}${fams.length ? pick('family', fams, ui.family, 'Color') : ''}
       <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ['rest', 'Not used lately']].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select id="sort" aria-label="Sort">${[['name', 'Sort: name'], ['brand', 'Sort: brand'], ['new', 'Sort: newest'], ['color', 'Sort: color']].map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
@@ -595,15 +595,45 @@ function itemForm(cat, i, back) {
 }
 // Palettes the app already knows. Picking one fills in the form, ready to check and save.
 const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
+const ownsPalette = p => data.items.some(i => i.product === p.product && i.brand === p.brand);
+const ownsSingle = s => data.items.some(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade);
+const readyItem = (p, cat = p.cat || 'eyeshadow') => ({ kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[cat].fields.find(f => f.k === 'formula').opts[0], also: readyCats(p).filter(k => k !== cat), shades: readyShades(p) });
+const readySw = p => `<span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span>`;
 function pickReady(cat) {
-  const have = '<span class="sub">Already in your stash</span>', own = f => data.items.some(f) ? have : '';
-  const pals = READY.map((p, n) => !readyCats(p).includes(cat) ? '' : `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade')))}</span>${own(i => i.product === p.product && i.brand === p.brand)}</span></button></li>`).join('');
-  const singles = SINGLES.map((s, n) => s.cat !== cat ? '' : `<li><button class="row" data-act="useSingle" data-n="${n}"><span class="sw" style="--c:${esc(paint(s))}"></span><span class="main"><span class="name">${esc(s.shade)}</span><span class="sub">${esc(join(s.brand, s.product, s.finish, s.shift))}</span>${own(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade)}</span></button></li>`).join('');
-  openSheet(`${bar('Ready-made ' + CATALOG[cat].label.toLowerCase(), undefined, 'Back')}${singles ? `${pals ? '<h2>Singles</h2>' : ''}<ul class="list">${singles}</ul>` : ''}${pals ? `${singles ? '<h2>Palettes</h2>' : ''}<ul class="list">${pals}</ul>` : ''}
+  const have = '<span class="sub">Already in your stash</span>';
+  const pals = READY.map((p, n) => !readyCats(p).includes(cat) ? '' : `<li><button class="row" data-act="useReady" data-n="${n}">${readySw(p)}<span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade')))}</span>${ownsPalette(p) ? have : ''}</span></button></li>`).join('');
+  const singles = SINGLES.map((s, n) => s.cat !== cat ? '' : `<li><button class="row" data-act="useSingle" data-n="${n}"><span class="sw" style="--c:${esc(paint(s))}"></span><span class="main"><span class="name">${esc(s.shade)}</span><span class="sub">${esc(join(s.brand, s.product, s.finish, s.shift))}</span>${ownsSingle(s) ? have : ''}</span></button></li>`).join('');
+  openSheet(`${bar('Ready-made ' + CATALOG[cat].label.toLowerCase(), undefined, 'Back')}<button class="btn wide" style="margin:0 0 14px" data-act="many" data-cat="${cat}">Tick several at once</button>${singles ? `${pals ? '<h2>Singles</h2>' : ''}<ul class="list">${singles}</ul>` : ''}${pals ? `${singles ? '<h2>Palettes</h2>' : ''}<ul class="list">${pals}</ul>` : ''}
     <p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm(cat, {}, null));
 }
+// Tick everything you own and add it in one go. Leave cat out to see every kind.
+function pickMany(cat, back) {
+  const row = (val, own, sw, name, sub) => `<li><label class="row"><input type="checkbox" name="pick" value="${val}"${own ? ' checked disabled' : ''}>${sw}<span class="main"><span class="name">${esc(name)}</span><span class="sub">${esc(sub)}</span>${own ? '<span class="sub">Already in your stash</span>' : ''}</span></label></li>`;
+  const groups = Object.keys(CATALOG).map(k => [k,
+    READY.map((p, n) => (cat ? cat === k && readyCats(p).includes(k) : (p.cat || 'eyeshadow') === k) ? row('p' + n, ownsPalette(p), readySw(p), p.product, join(p.brand, plural(p.shades.length, 'shade'))) : '').join(''),
+    SINGLES.map((s, n) => s.cat === k && (!cat || cat === k) ? row('s' + n, ownsSingle(s), `<span class="sw" style="--c:${esc(paint(s))}"></span>`, s.shade, join(s.brand, s.product, s.finish)) : '').join('')]);
+  const list = (title, rows) => rows && `<h2>${title}</h2><ul class="list">${rows}</ul>`;
+  openSheet(`${bar('Tick what you own', '<button form="manyForm" type="submit">Add</button>', back ? 'Back' : 'Cancel')}
+    <form id="manyForm" data-form="many" novalidate><button type="button" class="btn quiet wide" style="margin:0" data-act="tickAll"></button>
+    ${groups.map(([k, pals, ones]) => list(`${CATALOG[k].label}${pals && ones ? ' palettes' : ''}`, pals) + list(`${CATALOG[k].label}${pals && ones ? ' singles' : ''}`, ones)).join('')}
+    <div class="stick"><button class="btn wide" type="submit" id="manyGo"></button></div></form>`, back);
+  countMany();
+}
+const manyOpen = () => [...document.querySelectorAll('#manyForm [name=pick]:not(:disabled)')];
+function countMany() {
+  const all = manyOpen(), n = all.filter(x => x.checked).length;
+  $('#manyGo').textContent = n ? `Add ${plural(n, 'item')}` : 'Nothing ticked yet';
+  const t = $('[data-act=tickAll]'); t.hidden = !all.length; t.textContent = n && n === all.length ? 'Untick everything' : 'Tick everything';
+}
+async function saveMany() {
+  const picks = manyOpen().filter(x => x.checked).map(x => x.value);
+  if (!picks.length) { toast('Tick at least one thing first.'); return; }
+  const now = Date.now(), base = { brand: '', product: '', shade: '', hex: '', location: '', notes: '', qty: 1, low: false };
+  const add = picks.map(v => { const n = Number(v.slice(1)), p = READY[n]; return { ...base, id: uid(), added: now, ...(v[0] === 'p' ? { cat: p.cat || 'eyeshadow', ...readyItem(p) } : SINGLES[n]) }; });
+  if (await commit(s => add.forEach(i => s('items').put(i)))) { dirty = false; closeSheet(); toast(`${plural(add.length, 'item')} added to your stash`); }
+}
 function pickCategory(wishId = '') {
-  openSheet(`${bar('What are you adding?')}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
+  openSheet(`${bar('What are you adding?')}${wishId ? '' : '<button class="btn wide" style="margin:0 0 14px" data-act="many">Tick off what I own</button>'}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
 }
 const savePhoto = (store, id) => {
   if (formPhoto === null) store('photos').delete(id);
@@ -792,10 +822,12 @@ const acts = {
   },
   pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
   useSingle: el => { const s = SINGLES[el.dataset.n]; itemForm(s.cat, { ...s }, () => pickReady(s.cat)); dirty = true; },
+  many: el => { const k = el.dataset.cat; pickMany(k, k ? () => pickReady(k) : dlg.open ? () => pickCategory() : null); },
+  tickAll: () => { const all = manyOpen(), on = !all.every(x => x.checked); all.forEach(x => { x.checked = on; }); dirty = on; countMany(); },
   useReady: el => {
     const p = READY[el.dataset.n];
     const from = formCtx.cat;
-    itemForm(from, { kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[from].fields.find(f => f.k === 'formula').opts[0], also: readyCats(p).filter(k => k !== from), shades: readyShades(p) }, () => pickReady(from));
+    itemForm(from, readyItem(p, from), () => pickReady(from));
     dirty = true;
   },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },
@@ -833,7 +865,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target;
-  once(() => f.dataset.form === 'ask' ? answer(f.elements.value) : f.dataset.form === 'item' ? saveItem(f, e.submitter?.value === 'more') : saveWish(f));
+  once(() => f.dataset.form === 'ask' ? answer(f.elements.value) : f.dataset.form === 'many' ? saveMany() : f.dataset.form === 'item' ? saveItem(f, e.submitter?.value === 'more') : saveWish(f));
 });
 document.addEventListener('input', e => {
   const t = e.target;
@@ -850,6 +882,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'mixFrom') { mixFrom(t.value, mix.from2); render(); }
   if (t.id === 'mixFrom2') { mixFrom(mix.from, t.value); render(); }
   if (t.matches('[data-finish]')) $('[data-shift]', t.closest('.shade')).hidden = !shifty(t.value);
+  if (t.name === 'pick') { countMany(); dirty = manyOpen().some(x => x.checked); }
   if (t.closest('#itemForm')) applyWhen($('#itemForm'));
   if (t.closest('#wishForm') && t.name === 'cat') {
     formCtx.cat = t.value;
