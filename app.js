@@ -217,9 +217,16 @@ function spotsNow() {
   return ['Inner corner', 'Lid', ...CREASES[c], 'Outer corner', 'Pop of color'].filter(s => s.includes('rease') || rest.includes(s));
 }
 const MOODS = ['Surprise me', 'Everyday neutrals', 'One color', 'Soft blend', 'Bold contrast'];
-const mix = { n: 4, creases: 1, mood: MOODS[0], from: '', shades: [], locked: [] };
+const meta = { get: k => { try { return localStorage.getItem('glam-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('glam-' + k, v); } catch { /* optional */ } } };
+const mix = { n: 4, creases: 1, mood: MOODS[0], from: meta.get('from') || '', from2: meta.get('from2') || '', shades: [], locked: [] };
+// Which one or two palettes to make looks from. Remembered, so a trip only needs setting once.
+function mixFrom(from, from2) {
+  Object.assign(mix, { from, from2: from && from2 !== from ? from2 : '', shades: [], locked: [] });
+  meta.set('from', mix.from);
+  meta.set('from2', mix.from2);
+}
 function shadowPool() {
-  return data.items.filter(i => !mix.from || i.id === mix.from).flatMap(i => (isPalette(i) ? shadesOf(i).filter(s => (s.use || i.cat) === 'eyeshadow') : i.cat === 'eyeshadow' ? colorsOf(i) : [])
+  return data.items.filter(i => !mix.from || i.id === mix.from || i.id === mix.from2).flatMap(i => (isPalette(i) ? shadesOf(i).filter(s => (s.use || i.cat) === 'eyeshadow') : i.cat === 'eyeshadow' ? colorsOf(i) : [])
     .filter(s => s.hex).map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
 }
 function hsl(hex) {
@@ -271,7 +278,8 @@ const LOCK = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="1
 const lookBar = (s, spot, lock = '') => `<li style="background:${esc(s.hex)};color:${inkOn(s.hex)}"><span><small>${esc(spot)}</small><b>${esc(s.name)}</b><small>${esc(join(s.from, s.finish))}</small></span>${lock}</li>`;
 function vLooks() {
   const all = shadowPool(), owned = data.items.filter(i => catsOf(i).includes('eyeshadow') && isPalette(i));
-  if (mix.from && !item(mix.from)) { mix.from = ''; return vLooks(); }
+  const gone = id => id && !owned.some(i => i.id === id);
+  if (gone(mix.from) || gone(mix.from2)) { mixFrom(gone(mix.from) ? gone(mix.from2) ? '' : mix.from2 : mix.from, gone(mix.from) || gone(mix.from2) ? '' : mix.from2); return vLooks(); }
   const have = new Set(all.map(s => s.key));
   mix.shades.forEach((s, n) => { if (s && !have.has(s.key)) { mix.shades[n] = null; mix.locked[n] = false; } }); // edited or deleted since
   if (all.length >= mix.n && (mix.shades.length !== mix.n || mix.shades.some(s => !s))) shuffleLook();
@@ -280,10 +288,11 @@ function vLooks() {
     <div class="filters"><select id="mixMood" aria-label="Mood" style="flex-basis:100%">${options(MOODS, mix.mood)}</select>
       <select id="mixN" aria-label="How many shades">${[3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === mix.n ? ' selected' : ''}>${n} shades</option>`).join('')}</select>
       <select id="mixCrease" aria-label="How many crease shades">${[1, 2, 3].filter(c => c >= mix.n - 4 && c < mix.n).map(c => `<option value="${c}"${c === creases() ? ' selected' : ''}>${plural(c, 'crease', 'creases')}</option>`).join('')}</select>
-      ${owned.length ? `<select id="mixFrom" aria-label="Which eyeshadows to use" style="flex-basis:100%"><option value="">Use all my eyeshadows</option>${owned.sort(byName).map(i => `<option value="${esc(i.id)}"${i.id === mix.from ? ' selected' : ''}>Only ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}</div>
+      ${owned.length ? `<select id="mixFrom" aria-label="Which eyeshadows to use" style="flex-basis:100%"><option value="">Use all my eyeshadows</option>${owned.sort(byName).map(i => `<option value="${esc(i.id)}"${i.id === mix.from ? ' selected' : ''}>Only ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}
+      ${mix.from && owned.length > 1 ? `<select id="mixFrom2" aria-label="Second palette" style="flex-basis:100%"><option value="">Add a second palette</option>${owned.filter(i => i.id !== mix.from).map(i => `<option value="${esc(i.id)}"${i.id === mix.from2 ? ' selected' : ''}>and ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}</div>
     ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, spotsNow()[n], `<button data-act="lock" data-n="${n}" aria-pressed="${!!mix.locked[n]}" aria-label="Keep ${esc(s.name)}">${LOCK(mix.locked[n])}</button>`)).join('')}</ul>
       <button class="btn wide" data-act="shuffle">Shuffle</button><p class="soft">Tap a lock to keep that shade while the others change.</p>`
-      : `<div class="empty"><strong>Not enough colors yet</strong>${mix.from ? `This palette needs at least ${mix.n} shades with a color.` : `Add at least ${mix.n} eyeshadows with a color, or one palette with its shades, and this will put looks together for you.`}</div>`}
+      : `<div class="empty"><strong>Not enough colors yet</strong>${mix.from ? `${mix.from2 ? 'These palettes need' : 'This palette needs'} at least ${mix.n} shades with a color.` : `Add at least ${mix.n} eyeshadows with a color, or one palette with its shades, and this will put looks together for you.`}</div>`}
     ${data.looks.length ? `<h2>Saved looks</h2><ul class="list">${[...data.looks].sort((a, b) => b.added - a.added).map(l => `<li><button class="row" data-act="openLook" data-id="${esc(l.id)}"><span class="sw" style="width:84px;--c:${esc(stripes(l.shades.map(s => s.hex)))}"></span><span class="main"><span class="name">${esc(l.name)}</span><span class="sub">${esc(l.shades.map(s => s.name).join(', '))}</span></span></button></li>`).join('')}</ul>` : ''}`;
 }
 function showLook(l) {
@@ -401,7 +410,6 @@ async function gotWish(w, cat) {
 }
 
 /* ---------- settings ---------- */
-const meta = { get: k => { try { return localStorage.getItem('glam-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('glam-' + k, v); } catch { /* optional */ } } };
 const contents = b => `${plural(b.items.length, 'item')}, ${plural(b.looks.length, 'look')} and ${plural(b.wishes.length, 'wish', 'wishes')}`;
 function vSettings() {
   const mode = applyTheme(), last = meta.get('lastBackup');
@@ -786,7 +794,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'mixMood') { mix.mood = t.value; shuffleLook(); render(); }
   if (t.id === 'mixN') { mix.n = Number(t.value); mix.shades = []; mix.locked = []; render(); }
   if (t.id === 'mixCrease') { mix.creases = Number(t.value); mix.shades = []; mix.locked = []; render(); }
-  if (t.id === 'mixFrom') { mix.from = t.value; mix.shades = []; mix.locked = []; render(); }
+  if (t.id === 'mixFrom') { mixFrom(t.value, mix.from2); render(); }
+  if (t.id === 'mixFrom2') { mixFrom(mix.from, t.value); render(); }
   if (t.matches('[data-finish]')) $('[data-shift]', t.closest('.shade')).hidden = !shifty(t.value);
   if (t.closest('#itemForm')) {
     applyWhen($('#itemForm'));

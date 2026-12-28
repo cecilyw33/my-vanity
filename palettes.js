@@ -91,5 +91,22 @@ const READY = [
   { brand: 'Revolution', product: 'The Simpsons: Witch Lisa Highlighter Palette', cat: 'highlighter', shades: [
     ['Haunted House', '#dccfc2', 'Shimmer'], ['Ghost Story', '#dbaa70', 'Shimmer']] },
   { brand: 'Revolution', product: 'The Simpsons: Spooktacular Face Palette', cat: 'blush', also: ['highlighter'], shades: [
-    ['Evil Twin', '#b0693f', 'Matte'], ['Brains', '#e8808a', 'Matte'], ['Cursed', '#efe0cf', 'Shimmer', '', 'highlighter']] }
+    ['Evil Twin', '#b0693f', 'Matte'], ['Brains', '#e8808a', 'Matte'], ['Cursed', '#efe0cf', 'Shimmer', '', 'highlighter']] },
+  { brand: 'Anastasia Beverly Hills', product: 'Modern Renaissance', shades: [
+    ['Tempera', '#ecc9b4', 'Matte'], ['Golden Ochre', '#c89a5e', 'Matte'], ['Vermeer', '#e3b9a8', 'Metallic'], ['Buon Fresco', '#a87c7c', 'Matte'], ['Antique Bronze', '#84503f', 'Satin'], ['Love Letter', '#a31f4c', 'Matte'], ['Cyprus Umber', '#4c2c24', 'Matte'],
+    ['Raw Sienna', '#b0713a', 'Matte'], ['Burnt Orange', '#bb6636', 'Matte'], ['Primavera', '#dcb083', 'Metallic'], ['Red Ochre', '#8c2f28', 'Matte'], ['Venetian Red', '#96203a', 'Matte'], ['Warm Taupe', '#8f6a50', 'Matte'], ['Realgar', '#b8432a', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Poison Shock: Ghost Pepper', shades: [
+    ['Smoke Signal', '#e8b0a0', 'Matte'], ['Supa Hot', '#f873bd', 'Matte'], ['Boiling Point', '#96272c', 'Matte'],
+    ['Flame Thrower', '#e2d3d0', 'Shimmer'], ['Blistered', '#e892ab', 'Shimmer'], ['Burning Up', '#cc2ea4', 'Shimmer'],
+    ['Extra Spicy', '#e8505a', 'Shimmer'], ['Level 10', '#c0605e', 'Shimmer'], ['Caliente', '#7c343c', 'Shimmer']] },
+  { brand: 'BH Cosmetics', product: 'Poison Shock: Absinthe', shades: [
+    ['Trippy', '#a2dc5c', 'Matte'], ['Unleashed Spirit', '#74bf98', 'Matte'], ['Blackout', '#2a6146', 'Matte'],
+    ['Anotha Sip', '#9cdcbe', 'Shimmer'], ['The Goblin', '#86ae84', 'Shimmer'], ['Urban Legend', '#5c8468', 'Shimmer'],
+    ['Green Fairy', '#a9ae74', 'Shimmer'], ['Elixir', '#8cc048', 'Shimmer'], ['Lucid Visions', '#357f86', 'Shimmer']] },
+  { brand: 'BH Cosmetics', product: 'Poison Shock: Nightshade', shades: [
+    ['Deadly Flower', '#e6b8c6', 'Matte'], ['Shady', '#a95ca8', 'Matte'], ['Cast a Spell', '#5a2590', 'Matte'],
+    ['Take a Bite', '#c09aac', 'Shimmer'], ["Devil's Berries", '#94348c', 'Shimmer'], ['Bloom of Death', '#7a55c4', 'Shimmer'],
+    ['Potent', '#a9a0b8', 'Shimmer'], ['Belladonna', '#5a52bc', 'Shimmer'], ['Bloody Bouquet', '#86308a', 'Shimmer']] },
+  { brand: 'wet n wild', product: "Reese's Bronzer and Glow Duo (Gold)", cat: 'highlighter', also: ['blush'], shades: [
+    ['Bronzer', '#80553c', 'Matte', '', 'blush'], ['Glow stripe 1', '#f1e5cd', 'Shimmer'], ['Glow stripe 2', '#e6c9a0', 'Shimmer'], ['Glow stripe 3', '#f1e3c0', 'Shimmer'], ['Glow stripe 4', '#e8cd9c', 'Shimmer'], ['Glow stripe 5', '#f0dc9a', 'Shimmer']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
