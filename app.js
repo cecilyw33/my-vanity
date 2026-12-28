@@ -1,7 +1,7 @@
 'use strict';
 /* Everything is stored in this browser's IndexedDB. Nothing is sent anywhere. */
 
-const APP = 27; // the same number as VERSION in sw.js, shown in Settings
+const APP = 28; // the same number as VERSION in sw.js, shown in Settings
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -248,10 +248,12 @@ function pickLiner() {
   if (skipLiner()) { mix.face.eyeliner = undefined; return; }
   const eyes = mix.shades.filter(Boolean).map(s => oklab(s.hex)), lid = mix.shades[spotsNow().indexOf('Lid')], before = mix.face.eyeliner?.key;
   const lidL = lid ? oklab(lid.hex)[0] : .7, size = c => Math.hypot(c[1], c[2]);
-  mix.face.eyeliner = draw(facePool('eyeliner').map(s => {
+  // Each color of a big palette counts for less, so it does not crowd out the single liners.
+  const all = facePool('eyeliner'), share = id => Math.sqrt(all.filter(x => x.itemId === id).length);
+  mix.face.eyeliner = draw(all.map(s => {
     const mine = [s.hex, s.hex2].filter(Boolean).map(oklab);
     const echo = Math.max(...mine.flatMap(m => eyes.map(e => (m[1] * e[1] + m[2] * e[2]) / Math.max(size(m) * size(e), .0016))));
-    return { s, w: Math.exp(2.5 * echo) * (.3 + Math.abs(mine[0][0] - lidL)) * (shifty(s.finish) ? 1.8 : 1) * (s.key === before ? .15 : 1) };
+    return { s, w: Math.exp(2.5 * echo) * (.3 + Math.abs(mine[0][0] - lidL)) * (shifty(s.finish) ? 1.8 : 1) * (s.key === before ? .15 : 1) / share(s.itemId) };
   }));
 }
 function pickFace(cat) {
@@ -500,7 +502,7 @@ function installNote() {
 async function showItem(id) {
   const i = item(id);
   if (!i) return leave();
-  const c = CATALOG[i.cat], shades = shadesOf(i), bg = paint(i), makeup = MAKEUP.includes(i.cat) || i.cat === 'eyeliner';
+  const c = CATALOG[i.cat], shades = shadesOf(i), bg = paint(i), makeup = MAKEUP.includes(i.cat);
   const facts = [
     ['Brand', i.brand !== titleOf(i) && i.brand], [c.productLabel || 'Product', i.shade && i.product],
     ...c.fields.filter(f => f.type !== 'color').map(f => [f.label, i[f.k]]),
@@ -603,7 +605,7 @@ const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
 const hasReady = cat => READY.some(p => readyCats(p).includes(cat)) || SINGLES.some(s => s.cat === cat);
 const ownsPalette = p => data.items.some(i => i.product === p.product && i.brand === p.brand);
 const ownsSingle = s => data.items.some(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade);
-const readyItem = (p, cat = p.cat || 'eyeshadow') => ({ kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[cat].fields.find(f => f.k === 'formula').opts[0], also: readyCats(p).filter(k => k !== cat), shades: readyShades(p) });
+const readyItem = (p, cat = p.cat || 'eyeshadow') => ({ kind: PALETTE, brand: p.brand, product: p.product, ...(p.formula ? { formula: p.formula } : CATALOG[cat].fields.some(f => f.k === 'formula') && { formula: CATALOG[cat].fields.find(f => f.k === 'formula').opts[0] }), also: readyCats(p).filter(k => k !== cat), shades: readyShades(p) });
 const readySw = p => `<span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span>`;
 function pickReady(cat) {
   const have = '<span class="sub">Already in your stash</span>';

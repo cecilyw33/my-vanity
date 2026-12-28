@@ -10,7 +10,7 @@ const tidy = n => String(Math.round(n * 100) / 100);
 const join = (...parts) => parts.filter(Boolean).join(' · ');
 
 const PALETTE = 'Palette';
-const MAKEUP = ['eyeshadow', 'blush', 'bronzer', 'highlighter', 'lips']; // a palette can hold more than one of these
+const MAKEUP = ['eyeshadow', 'eyeliner', 'blush', 'bronzer', 'highlighter', 'lips']; // a palette can hold more than one of these
 const single = ['kind', [PALETTE]];
 
 const CATALOG = {
@@ -29,8 +29,8 @@ const CATALOG = {
     label: 'Eyeliner', one: 'eyeliner', color: '#119822', ink: '#1c1533', unit: ['item', 'items'], facets: ['kind', 'finish'],
     icon: '<path d="M4 20l1.2-5L16.5 3.700a1.8 1.8 0 0 1 2.6 0l1.2 1.200a1.8 1.8 0 0 1 0 2.600L9 18.800z"/><path d="M5.2 15L9 18.800M14 6.200l3.8 3.8"/>',
     fields: [
-      { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Pencil', 'Gel pencil', 'Liquid pen', 'Liquid', 'Gel pot', 'Cake'], def: 'Pencil', top: true },
-      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Shimmer', 'Metallic', 'Glitter', 'Neon', 'Duochrome', 'Multichrome'] },
+      { k: 'kind', label: 'Product type', short: 'Type', type: 'select', opts: ['Pencil', 'Gel pencil', 'Liquid pen', 'Liquid', 'Gel pot', 'Cake', PALETTE], def: 'Pencil', top: true },
+      { k: 'finish', label: 'Finish', type: 'select', opts: ['Matte', 'Satin', 'Shimmer', 'Metallic', 'Glitter', 'Neon', 'Duochrome', 'Multichrome'], not: single },
       { k: 'hex2', label: 'Shifts to', type: 'color', when: ['finish', ['Duochrome', 'Multichrome']] },
       { k: 'shift', label: 'Color shift', type: 'text', when: ['finish', ['Duochrome', 'Multichrome']] },
       { k: 'waterproof', label: 'Waterproof', type: 'select', opts: ['Yes', 'No'] }

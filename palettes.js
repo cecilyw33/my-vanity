@@ -120,7 +120,28 @@ const READY = [
     ['Afterlife', '#ecd6b8', 'Matte'], ['Echoes', '#c88a4c', 'Matte'], ['Karma', '#d6a030', 'Matte'], ['Bad Liar', '#7c4838', 'Matte'],
     ['Lovesick', '#b8606c', 'Matte'], ['Soft Spot', '#cc9a94', 'Matte'], ['Safe Word', '#96695f', 'Matte']] },
   { brand: 'Fenty Beauty', product: "Killawatt Foil Duo: Sand Castle / Mint'd Mojito", cat: 'highlighter', shades: [
-    ['Sand Castle', '#b48a70', 'Metallic'], ["Mint'd Mojito", '#b9dcdc', 'Metallic']] }
+    ['Sand Castle', '#b48a70', 'Metallic'], ["Mint'd Mojito", '#b9dcdc', 'Metallic']] },
+  { brand: 'Anastasia Beverly Hills', product: 'Norvina', shades: [
+    ['Dreamer', '#c9a193', 'Metallic'], ['Summer', '#b5803f', 'Metallic'], ['Wild Child', '#d0688c', 'Duochrome', 'Frosty pink to magenta'], ['Rose Gold', '#a65a52', 'Metallic'],
+    ['Celestial', '#8f51a8', 'Duochrome', 'Plum to violet'], ['Dazzling', '#b07a68', 'Duochrome', 'Cool bronze to violet'], ['Drama', '#4c2440', 'Duochrome', 'Aubergine to cool bronze'],
+    ['Base', '#e0b899', 'Matte'], ['Soul', '#6a65a0', 'Matte'], ['Incense', '#a86f48', 'Matte'], ['Love', '#cc6872', 'Matte'], ['Volatile', '#80544e', 'Matte'],
+    ['Eccentric', '#bd6426', 'Matte'], ['Passion', '#90383f', 'Matte']] },
+  { brand: 'Revolution', product: 'Corpse Bride: Grave Misunderstanding', shades: [
+    ['Bonejangles', '#ead9c4', 'Matte'], ['Mrs. Plum', '#cf7f86', 'Shimmer'], ['Alfred', '#ee8a93', 'Matte'], ['Head Waiter', '#e6bd6b', 'Shimmer'], ['Bonesapart', '#e8827a', 'Matte'],
+    ['Wellington', '#9c5a31', 'Matte'], ['Black Widow', '#9c3a35', 'Matte'], ['Scissorhead', '#b99385', 'Shimmer'], ['Maggot', '#eeab4c', 'Matte']] },
+  { brand: 'Urban Decay', product: 'On the Run: Shortcut', shades: [
+    ['Sin', '#c9a294', 'Shimmer'], ['Laced', '#bb8880', 'Matte'], ['Shortcut', '#b8606a', 'Matte'], ['Afterhours', '#3f343b', 'Satin'],
+    ['Back Alley', '#6b3a20', 'Matte'], ['Rendezvous', '#702c40', 'Matte'], ['Gash', '#842a45', 'Metallic'], ['Zone', '#c44a50', 'Metallic']] },
+  // The names come from a seller's listing, matched to the pans in order.
+  { brand: 'Beauty Creations', product: 'Corpse Bride: According To Plan (cream contour)', cat: 'bronzer', formula: 'Cream', shades: [
+    ['Freedom', '#fbfaf9', 'Matte'], ['Marriage', '#eebb84', 'Matte'], ['Redemption', '#cda284', 'Matte'],
+    ['Heartbreak', '#c48c5c', 'Matte'], ['Betrayal', '#8a5736', 'Matte'], ['Arrival', '#6b4335', 'Matte']] },
+  // Eight split pans, so each half is its own color. Finishes are not stated anywhere.
+  { brand: 'Glisten Cosmetics', product: 'The Clay Drop: Cow Palette', cat: 'eyeliner', shades: [
+    ['Jude: royal blue', '#2448c8'], ['Jude: light blue', '#5f90e6'], ['Nellie: mint green', '#98ec94'], ['Nellie: strawberry pink', '#f59cc4'],
+    ['Daphne: orange', '#f8702a'], ['Daphne: lilac', '#b58ce0'], ['Olive: aqua', '#5cd6cc'], ['Olive: lime', '#a4ea58'],
+    ['Ziggy: dark red', '#8a1e28'], ['Ziggy: sky blue', '#8cc6ee'], ['Charlie: brown', '#9a6230'], ['Charlie: white', '#f0ece6'],
+    ['Pippa: black', '#1c1c20'], ['Pippa: white', '#eceef0'], ['Billie: magenta', '#c836b4'], ['Billie: yellow', '#e4f45c']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
 /* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found. */

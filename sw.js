@@ -3,7 +3,7 @@
 // Change VERSION whenever any app file changes, so phones pick up the update. Change APP in app.js to match.
 // Other apps can share this web address, so only ever touch caches with this prefix.
 const PREFIX = 'glam-stash-';
-const VERSION = PREFIX + 'v27';
+const VERSION = PREFIX + 'v28';
 const FILES = ['./', 'index.html', 'styles.css', 'catalog.js', 'palettes.js', 'app.js', 'manifest.webmanifest', 'logo.svg', 'logo-180.png', 'logo-192.png', 'logo-512.png'];
 
 self.addEventListener('install', e => {
