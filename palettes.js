@@ -113,5 +113,10 @@ const READY = [
     ['Snowcap', '#e8d8b8', 'Matte'], ['Montreux', '#ecbd90', 'Matte'], ['Fondue', '#eeaa88', 'Matte'], ['Slope', '#5f5c48', 'Matte'],
     ['Lucerne', '#b57c7c', 'Matte'], ['Yodel', '#87304f', 'Matte'], ['Zürich', '#a8566a', 'Shimmer'], ['Geneva', '#bb8850', 'Shimmer'],
     ['Alps', '#b08c7c', 'Shimmer'], ['Brisk', '#40467a', 'Shimmer'], ['Mount Rigi', '#8a8c22', 'Shimmer'], ['Glacier Express', '#837a7c', 'Shimmer'],
-    ['Matterhorn', '#f0921e', 'Matte'], ['Chocolate', '#4c3a32', 'Matte'], ['Mountain', '#5f7338', 'Matte'], ['Nightfall', '#2a2828', 'Matte']] }
+    ['Matterhorn', '#f0921e', 'Matte'], ['Chocolate', '#4c3a32', 'Matte'], ['Mountain', '#5f7338', 'Matte'], ['Nightfall', '#2a2828', 'Matte']] },
+  { brand: 'BH Cosmetics', product: '1991 by Alycia Marie', shades: [
+    ['Pixie', '#eeeee2', 'Duochrome', 'White to gold'], ['Lullaby', '#f0a0b8', 'Duochrome', 'Pink to peachy gold'], ['Legend', '#a03c58', 'Duochrome', 'Pinkish red to copper'], ['Ritual', '#66716e', 'Duochrome', 'Red-brown to green'],
+    ['Illusion', '#a898dc', 'Duochrome', 'Lilac to light blue'], ['Spooky', '#8a70b4', 'Duochrome', 'Gray-blue to pink'], ['Alchemist', '#6e3088', 'Duochrome', 'Dark aubergine to lilac'],
+    ['Afterlife', '#ecd6b8', 'Matte'], ['Echoes', '#c88a4c', 'Matte'], ['Karma', '#d6a030', 'Matte'], ['Bad Liar', '#7c4838', 'Matte'],
+    ['Lovesick', '#b8606c', 'Matte'], ['Soft Spot', '#cc9a94', 'Matte'], ['Safe Word', '#96695f', 'Matte']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
