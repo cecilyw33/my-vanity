@@ -1,6 +1,7 @@
 'use strict';
 /* Everything is stored in this browser's IndexedDB. Nothing is sent anywhere. */
 
+const APP = 27; // the same number as VERSION in sw.js, shown in Settings
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -82,6 +83,7 @@ const stripes = c => c.length < 2 ? c[0] || '' : `linear-gradient(90deg,${c.map(
 /* ---------- shared bits ---------- */
 const fresh = { cat: '', all: false, f0: '', f1: '', family: '', show: '', q: '' };
 let ui = { tab: 'stash', sort: 'name', ...fresh };
+let updated = false; // a newer version is ready and waiting for a restart
 let goBack = null, dirty = false, formPhoto, formCtx, toastTimer, readyBackup;
 
 function toast(msg) {
@@ -143,7 +145,7 @@ const pool = () => ui.cat ? data.items.filter(i => catsOf(i).includes(ui.cat)) :
 const shadesHere = i => isPalette(i) ? shadesOf(i).filter(s => !ui.cat || (s.use || i.cat) === ui.cat) : colorsOf(i);
 
 function vStash() {
-  const home = !ui.cat && !ui.all, items = pool();
+  const home = !ui.cat && !ui.all, items = pool(), left = READY.some(p => !ownsPalette(p)) || SINGLES.some(s => !ownsSingle(s));
   const pick = (id, list, val, blank) => `<select id="${id}" class="${val ? 'on' : ''}" aria-label="${esc(blank)}">${options(list, val, blank + ': all')}</select>`;
   const facets = [0, 1].map(n => {
     const f = facetOf(n), vals = f ? [...new Set(items.flatMap(i => facetVals(i, f.k)).filter(Boolean))].sort() : [];
@@ -156,7 +158,7 @@ function vStash() {
     <div class="head">${home ? '<img class="logo" src="logo.svg" alt="">' : ''}<h1>${home ? 'My Vanity' : ui.cat ? CATALOG[ui.cat].label : 'Everything'}</h1><button class="btn" data-act="add">Add</button></div>
     ${home ? installNote() + restNote() + backupNote() : ''}
     ${items.length ? `<input type="search" id="q" placeholder="Search ${ui.cat ? esc(CATALOG[ui.cat].label.toLowerCase()) : 'shades, brands, finishes'}" aria-label="Search" value="${esc(ui.q)}" autocomplete="off">` : ''}
-    ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : '<button class="btn" data-act="many">Tick off what I own</button>'}</div>`
+    ${home ? `<div class="tiles">${left ? `<button class="btn${data.items.length ? ' quiet' : ''}" data-act="many">Tick off what I own</button>` : ''}${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : ''}</div>`
     : items.length ? `<div class="filters">${facets.join('')}${fams.length ? pick('family', fams, ui.family, 'Color') : ''}
       <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ['rest', 'Not used lately']].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select id="sort" aria-label="Sort">${[['name', 'Sort: name'], ['brand', 'Sort: brand'], ['new', 'Sort: newest'], ['color', 'Sort: color']].map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
@@ -173,7 +175,7 @@ function results() {
     && q.every(w => haystack(i).includes(w)));
   if (!list.length) {
     out.innerHTML = q.length || pool().length ? '<div class="empty"><strong>Nothing matches</strong>Try a different search or filter.</div>'
-      : `<div class="empty"><strong>Nothing here yet</strong>Tap Add to put in your first ${ui.cat ? CATALOG[ui.cat].one : 'item'}.</div>`;
+      : `<div class="empty"><strong>Nothing here yet</strong>Tap Add to put in your first ${ui.cat ? CATALOG[ui.cat].one : 'item'}.</div>${hasReady(ui.cat) ? `<button class="btn wide" data-act="many" data-cat="${ui.cat}">Tick off what I own</button>` : ''}`;
     return;
   }
   if (ui.sort === 'color' && !grid) { out.innerHTML = byColor(list, q); return; }
@@ -468,7 +470,10 @@ function vSettings() {
     <p class="soft">On iPhone, choose Save to Files, then pick iCloud Drive.</p>
     <h2>Restore</h2>
     <p class="soft">Open a backup file to bring everything back. It replaces what is in the app now.</p>
-    <div class="photo"><label class="btn quiet">Choose a backup file<input type="file" id="restore" accept=".json,application/json"></label></div>`;
+    <div class="photo"><label class="btn quiet">Choose a backup file<input type="file" id="restore" accept=".json,application/json"></label></div>
+    <h2>App version</h2>
+    <p>You have version ${APP}.</p>
+    <button class="btn quiet wide" data-act="update">Check for an update</button>`;
 }
 // A nudge when it has been a month since the last backup, or a week of use without one.
 function backupNote() {
@@ -595,6 +600,7 @@ function itemForm(cat, i, back) {
 }
 // Palettes the app already knows. Picking one fills in the form, ready to check and save.
 const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
+const hasReady = cat => READY.some(p => readyCats(p).includes(cat)) || SINGLES.some(s => s.cat === cat);
 const ownsPalette = p => data.items.some(i => i.product === p.product && i.brand === p.brand);
 const ownsSingle = s => data.items.some(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade);
 const readyItem = (p, cat = p.cat || 'eyeshadow') => ({ kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[cat].fields.find(f => f.k === 'formula').opts[0], also: readyCats(p).filter(k => k !== cat), shades: readyShades(p) });
@@ -822,7 +828,7 @@ const acts = {
   },
   pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
   useSingle: el => { const s = SINGLES[el.dataset.n]; itemForm(s.cat, { ...s }, () => pickReady(s.cat)); dirty = true; },
-  many: el => { const k = el.dataset.cat; pickMany(k, k ? () => pickReady(k) : dlg.open ? () => pickCategory() : null); },
+  many: el => { const k = el.dataset.cat; pickMany(k, !dlg.open ? null : k ? () => pickReady(k) : () => pickCategory()); },
   tickAll: () => { const all = manyOpen(), on = !all.every(x => x.checked); all.forEach(x => { x.checked = on; }); dirty = on; countMany(); },
   useReady: el => {
     const p = READY[el.dataset.n];
@@ -851,6 +857,13 @@ const acts = {
     const w = wish(el.dataset.id);
     if (!confirm(`Remove ${w.name} from your wishlist?`)) return;
     if (await commit(s => { s('wishes').delete(w.id); s('photos').delete(w.id); })) { closeSheet(); toast(`${w.name} removed`); }
+  },
+  update: async () => {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!reg) { location.reload(); return; }
+    try { await reg.update(); } catch { toast('Could not check. Make sure you are online.'); return; }
+    if (updated) location.reload();
+    else toast(reg.installing || reg.waiting ? 'Getting the update. This takes a few seconds.' : 'You have the latest version.');
   },
   snooze: () => { meta.set('backupSnooze', String(Date.now() + 7 * 864e5)); render(); },
   backup
@@ -969,5 +982,15 @@ document.addEventListener('keydown', e => {
     return;
   }
   navigator.storage?.persist?.().catch(() => {});
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+  if (!('serviceWorker' in navigator)) return;
+  // Phones keep an app open for days, so look for a new version each time it comes back on screen.
+  // Restart into it right away if nothing is being typed or mixed, otherwise when the app is put away.
+  const sw = navigator.serviceWorker, idle = () => !busy && !dlg.open && ui.tab !== 'looks' && !ui.q;
+  let first = !sw.controller;
+  sw.addEventListener('controllerchange', () => { if (first) { first = false; return; } updated = true; if (idle()) location.reload(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (updated && !busy && !dlg.open) location.reload(); }
+    else sw.getRegistration().then(reg => reg?.update()).catch(() => {});
+  });
+  sw.register('sw.js').catch(console.error);
 })();
