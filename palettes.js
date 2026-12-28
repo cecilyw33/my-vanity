@@ -118,5 +118,7 @@ const READY = [
     ['Pixie', '#eeeee2', 'Duochrome', 'White to gold'], ['Lullaby', '#f0a0b8', 'Duochrome', 'Pink to peachy gold'], ['Legend', '#a03c58', 'Duochrome', 'Pinkish red to copper'], ['Ritual', '#66716e', 'Duochrome', 'Red-brown to green'],
     ['Illusion', '#a898dc', 'Duochrome', 'Lilac to light blue'], ['Spooky', '#8a70b4', 'Duochrome', 'Gray-blue to pink'], ['Alchemist', '#6e3088', 'Duochrome', 'Dark aubergine to lilac'],
     ['Afterlife', '#ecd6b8', 'Matte'], ['Echoes', '#c88a4c', 'Matte'], ['Karma', '#d6a030', 'Matte'], ['Bad Liar', '#7c4838', 'Matte'],
-    ['Lovesick', '#b8606c', 'Matte'], ['Soft Spot', '#cc9a94', 'Matte'], ['Safe Word', '#96695f', 'Matte']] }
+    ['Lovesick', '#b8606c', 'Matte'], ['Soft Spot', '#cc9a94', 'Matte'], ['Safe Word', '#96695f', 'Matte']] },
+  { brand: 'Fenty Beauty', product: "Killawatt Foil Duo: Sand Castle / Mint'd Mojito", cat: 'highlighter', shades: [
+    ['Sand Castle', '#b48a70', 'Metallic'], ["Mint'd Mojito", '#b9dcdc', 'Metallic']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
