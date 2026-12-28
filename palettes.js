@@ -2,7 +2,9 @@
 /* Ready-made palettes that fill in the form. Names and order come from shop pages and product photos.
    Colors were read from product photos (Wilderness and That's Taupe were adjusted by eye to match a reviewer's shade descriptions), so real pans may differ a little.
    A finish is only given where a shop or reviewer states it or the photo shows it clearly.
-   Each shade: name, color, finish */
+   Shifts are only given where the maker, a reviewer or a swatch photo shows them. Summer Grass has no shade names, so its pans go by their main color.
+   Each palette is eyeshadow unless it has a cat; also lists the other kinds in it.
+   Each shade: name, color, finish, color shift, kind if it differs from the palette */
 const READY = [
   { brand: 'Beauty Bay', product: 'Wilderness', shades: [
     ['Snow', '#ecd9b4', 'Matte'], ['Sky', '#1f9fc4', 'Matte'], ['Ray', '#cfc68c', 'Metallic'], ['Twilight', '#12309a', 'Matte'], ['Ocean', '#5f5a8c', 'Shimmer'],
@@ -23,5 +25,71 @@ const READY = [
     ['Hocus-Croakus', '#c3ca6b'], ['Colossal Donut', '#f3a8a4'], ['Trick or Treat', '#f15988'], ['The Grand Pumpkin', '#f16534', 'Matte'], ['The Shinning', '#ea934a'], ['Halloween', '#db2943'],
     ['Bearded Lady', '#0195d6'], ['Gremlin', '#7bced1'], ['Full Moon', '#f5c544'], ['Magic Spell', '#f3a7b2'], ['Happy Thoughts', '#f9a988'], ['Caramel Cod', '#faaa49'],
     ['Pet Cemetary', '#ddbeb0'], ['Nightmare Cafeteria', '#ef9f1c'], ['Eye of Newt', '#cc4427'], ['Ghoul', '#e9b788'], ['Super Fun Happy Slide', '#ebda77'], ['Broomstick', '#598238'],
-    ['Raining Donuts', '#ee5e81', 'Shimmer'], ['Sorcery', '#d6509b'], ['Frinkenstein', '#f07269'], ['Possessed', '#c83645'], ['Black Magic', '#5d3d33'], ['Undead', '#e0bbb2']] }
-];
+    ['Raining Donuts', '#ee5e81', 'Shimmer'], ['Sorcery', '#d6509b'], ['Frinkenstein', '#f07269'], ['Possessed', '#c83645'], ['Black Magic', '#5d3d33'], ['Undead', '#e0bbb2']] },
+  { brand: 'Glamlite', product: 'Dirty Martini', shades: [
+    ['Dirty Martini', '#b9bd78', 'Matte'], ['On the Rocks', '#9dbdb4', 'Shimmer'], ['Just a Splash', '#e6ab86', 'Shimmer'], ['Chilled', '#b86a72', 'Shimmer'], ['High Class', '#b58a55', 'Shimmer'],
+    ['Gin', '#2fb8ac', 'Shimmer'], ['Classic', '#6bb5ab', 'Matte'], ['Vodkatini', '#c3bd58', 'Metallic'], ['Green Olive', '#9fc31a', 'Matte'], ['Crisp', '#9c9793', 'Shimmer'],
+    ['Mix It Up', '#0e4a5e', 'Matte'], ['Garnish', '#5f8a45', 'Matte'], ['Extra Dirty', '#5f453f', 'Matte'], ['Olive Lover', '#a59a78', 'Shimmer'], ['Dry Vermouth', '#55533a', 'Matte']] },
+  { brand: 'Glamlite', product: 'Wine', shades: [
+    ['Aroma', '#6a5cb0', 'Matte'], ['Napa', '#7d5fa6', 'Duochrome', 'Plum to blue'], ['Malbec', '#6a2d9c', 'Matte'], ['Fine Taste', '#b9b4e4', 'Matte'], ['Sparkling', '#b8659f', 'Shimmer'],
+    ['Earthy', '#cf9bd4', 'Matte'], ['Pinot Noir', '#ab3a8c', 'Matte'], ['Concord Grape', '#6b2f9e', 'Shimmer'], ['Magnum', '#7566cc', 'Matte'], ['Cabernet Sauvignon', '#2c4cc0', 'Matte'],
+    ['Chardonnay', '#b08a5a', 'Shimmer'], ['Fruity', '#4a62a8', 'Shimmer'], ['Pour It Up!', '#9a3cc4', 'Matte'], ['Merlot', '#7a1a30', 'Matte'], ['Vintage', '#251d5c', 'Matte']] },
+  { brand: 'Glamlite', product: 'ICEE Cherry', shades: [
+    ['White Cherry', '#dcc0bf', 'Shimmer'], ['Cool Taste', '#e8474c', 'Matte'], ['Colorful Tongue', '#d8402c', 'Shimmer'], ['Epic', '#e23a6c', 'Matte'],
+    ['Fruity', '#d9361f', 'Shimmer'], ['Flavorific', '#d9223a', 'Matte'], ['Wild Cherry', '#dc1c22', 'Matte'], ['Smile', '#c01840', 'Matte'],
+    ['Funtastic', '#cf2468', 'Shimmer'], ['Treat', '#ad1226', 'Matte'], ['Frosted Cherry', '#8e1a26', 'Metallic'], ['Sweet', '#6e0f28', 'Matte']] },
+  { brand: 'Glamlite', product: 'Betty Boop: Boop-Oop-A-Doop', shades: [
+    ['Pudgy', '#d0c6c6', 'Shimmer'], ['Boop Love', '#c05a68', 'Matte'], ['Ooh La-La', '#b5a6de', 'Shimmer'], ['Icon', '#c765a6', 'Matte'], ['Xo Xo', '#a86a7e', 'Shimmer'],
+    ['Classy Chic', '#dc9a8f', 'Shimmer'], ['Power & Pearls', '#6d5a6e', 'Shimmer'], ["I'm a Boop", '#cc1a26', 'Matte'], ['Lucky Goyal', '#b3203f', 'Shimmer'], ['Boop Oop a Doop', '#7d0a4a', 'Matte'],
+    ['Wink & Giggle', '#7b4c48', 'Matte'], ['Irresistible', '#8c2a2a', 'Matte'], ['Major Sass', '#de1f3c', 'Shimmer'], ["She's a Star", '#9a0f28', 'Matte'], ['Little Black Dress', '#1e1b1f', 'Matte']] },
+  { brand: 'Glamlite', product: 'Twilight: Team Edward', shades: [
+    ['Vegetarian', '#7fa3ac', 'Duochrome', 'Teal to blue'], ['Lion', '#c9a0d2', 'Matte'], ['Century', '#c3c6c2', 'Duochrome', 'Lilac silver to green'], ['Thirst', '#b3b1c4', 'Matte'], ['Vows', '#7f949c', 'Shimmer'],
+    ['Honeymoon', '#1f5a78', 'Duochrome', 'Blue-green to violet'], ['Renesmee', '#5a50a8', 'Duochrome', 'Blue to violet'], ['Edward', '#b8323f', 'Shimmer'], ['Sparkle', '#2a5a58', 'Duochrome', 'Green to violet'], ['Diamond', '#cfcbd6', 'Shimmer'],
+    ['Gifted', '#1f3f55', 'Matte'], ['Mind Reader', '#35283a', 'Matte'], ['Volturi', '#7a1620', 'Matte'], ['Bite', '#3a4454', 'Matte'], ['Forks', '#15171b', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Sweet Shoppe: Pistachio', shades: [
+    ['Sweet Life', '#a3a66c', 'Shimmer'], ['Dessert', '#a4cca2', 'Shimmer'], ['Treat', '#3fa57f', 'Shimmer'], ['Crunch', '#1f6b4c', 'Shimmer'],
+    ['Soft Serve', '#a9d164', 'Matte'], ['Guilty Pleasure', '#55c477', 'Matte'], ['Nutty', '#64a02a', 'Matte'], ['Cone or Cup', '#2c474c', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Sweet Shoppe: Cherry On Top', shades: [
+    ['Sweet', '#e5819a', 'Shimmer'], ['Juicy', '#eb6b6c', 'Shimmer'], ['Maraschino', '#ed2f80', 'Shimmer'], ['Black Cherry', '#a92a28', 'Shimmer'],
+    ['Sundae', '#f38989', 'Matte'], ['Wild Cherry', '#f03a40', 'Matte'], ['Tart', '#dd2f2b', 'Matte'], ['Sprinkles', '#842a30', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Sweet Shoppe: Cotton Candy', shades: [
+    ['Fluff', '#a96fae', 'Duochrome'], ['Sugar', '#8f8ab4', 'Duochrome'], ['Swirl', '#9d2f72', 'Duochrome'], ['Twirl', '#e2518f', 'Duochrome'],
+    ['Confection', '#cf82cf', 'Matte'], ['Sugar Plum', '#7a68cf', 'Matte'], ["Light 'n Airy", '#b01fa4', 'Matte'], ['Carnival', '#ea4a78', 'Matte']] },
+  { brand: 'BH Cosmetics', product: 'Sweet Shoppe: Sugar Cone', shades: [
+    ['Cookie Dough', '#ceaa82', 'Shimmer'], ['Dipped', '#ba8657', 'Shimmer'], ['Cinnamon', '#b17b4c', 'Shimmer'], ['Fudge', '#8a6442', 'Shimmer'],
+    ['Sugar Rush', '#d7a276', 'Matte'], ['Delicious', '#b87b40', 'Matte'], ['Toasted', '#b0733c', 'Matte'], ['Homemade', '#6f3c2a', 'Matte']] },
+  { brand: 'NOIRICORN', product: 'Blightmoon', shades: [
+    ['Soot', '#1b1b1e', 'Matte'], ['Gilded', '#d3cfae', 'Duochrome', 'Purple, gold, green and red'], ['Lumen', '#f4f266', 'Matte'], ['Bilethorn', '#dfe52e', 'Matte'], ['Chimeweed', '#c2e66a', 'Shimmer'],
+    ['Gravelight', '#b09890', 'Matte'], ['Obscura', '#6d5f86', 'Duochrome', 'Purple to green'], ['Blood Stone', '#bf4e4f', 'Matte'], ['Ruby Flame', '#b3161f', 'Duochrome'], ['Wraithwood', '#4a5654', 'Matte']] },
+  { brand: 'NOIRICORN', product: 'Sanctum Bloom', shades: [
+    ['Frostlight', '#7fa6c4', 'Shimmer'], ['Raven', '#282826', 'Matte'], ['Prismveil', '#cf4a9c', 'Duochrome', 'Magenta to icy blue-green'], ['Nightglass', '#1f6078', 'Duochrome', 'Blue to green'], ['Confession', '#451a22', 'Matte'],
+    ['Ash', '#7e6c62', 'Matte'], ['Seraph', '#9a9a9e', 'Shimmer'], ['Holy Water', '#0bb6cc', 'Matte'], ['Heresy', '#4a2b5c', 'Matte'], ['Wisteria', '#6a4a8c', 'Shimmer']] },
+  { brand: 'NOIRICORN', product: 'Void Echo', shades: [
+    ['Supernova', '#b8503f', 'Shimmer'], ['Toxic Mist', '#a6cda6', 'Matte'], ['Wormhole', '#93b886', 'Duochrome', 'Green to pink'], ['Nebula Wraith', '#6a465e', 'Matte'], ['Cosmic Shard', '#7a4038', 'Shimmer'],
+    ['Dust Bowl', '#d6b670', 'Matte'], ['Aurora', '#7d62a6', 'Duochrome', 'Purple to gold'], ['Rusted Ship', '#b05235', 'Matte'], ['Void Verdure', '#6f7f35', 'Shimmer'], ['Event Horizon', '#7a5038', 'Matte']] },
+  { brand: 'Ensley Reign', product: 'Strawberry Moon', shades: [
+    ['Tranquility', '#8ad6ae', 'Matte'], ['Lithia', '#3f8f8b', 'Multichrome', 'Teal to blue, violet and pink'], ['Oasis', '#1fa58d', 'Matte'], ['Lagoon', '#04607a', 'Matte'], ['Pool Party', '#a9b2d6', 'Multichrome', 'Icy blue to aqua, violet and pink'], ['Zinnia', '#a3178c', 'Matte'], ['Summer Solstice', '#5f0a58', 'Matte'],
+    ['Poppy', '#e0d47c', 'Matte'], ['Marigold', '#d08a0c', 'Matte'], ['Sun-Kissed', '#eda168', 'Multichrome', 'Peach to yellow, gold and chartreuse'], ['Strawberry Moon', '#d63c60', 'Matte'], ['Radiant', '#f5146a', 'Matte'], ['Nectar', '#dc3a30', 'Metallic'], ['Tropical Hibiscus', '#bd1478', 'Matte'],
+    ['Barefoot', '#b87a50', 'Matte'], ['Golden Glow', '#cc8a40', 'Multichrome', 'Antique gold to orange, yellow and chartreuse'], ['Bronzed Goddess', '#653722', 'Matte'], ['Peruvian Lily', '#a85c14', 'Duochrome', 'Copper to antique gold'], ['Rose Moon', '#833a42', 'Matte'], ['Lunar Glow', '#b8a6b4', 'Multichrome', 'Icy aqua to lavender, pink, peach and gold'], ['Velvet Dune', '#371513', 'Matte']] },
+  { brand: 'Ensley Reign', product: 'Forevermore', shades: [
+    ['Beloved', '#cdb3a6', 'Shimmer'], ['Smitten', '#ecd9c4', 'Matte'], ['Infatuated', '#dda9a4', 'Duochrome', 'Icy pink to coral, gold and pale green'], ['Lovestruck', '#edbfa8', 'Matte'], ['Cloud Nine', '#d98a92', 'Duochrome', 'Flamingo pink to salmon'], ['Love Note', '#a58a84', 'Matte'],
+    ['Love Spell', '#cc92bc', 'Matte'], ['Forever', '#b0628c', 'Multichrome', 'Magenta, aqua green and gold'], ['Head Over Heels', '#bf5c7a', 'Matte'], ['Daydream', '#7c8f94', 'Duochrome', 'Turquoise blue to cool pink'], ['Always & Forever', '#7c3650', 'Matte'], ['Heartstrings', '#43263a', 'Matte']] },
+  { brand: 'Ensley Reign', product: 'Nevermore', shades: [
+    ['Bitter Lace', '#c4aebf', 'Duochrome', 'Silver to pale aqua'], ['Toxic Love', '#c496ae', 'Matte'], ['Dagger', '#7c2440', 'Multichrome', 'Burgundy to copper and antique gold'], ['Lost Letters', '#661030', 'Matte'], ['Lovelorn', '#8a86bc', 'Multichrome', 'Aqua blue to orange, pink, gold and green'], ['Love Bombing', '#4a1828', 'Matte'],
+    ['Sorrowful', '#85486a', 'Matte'], ['Brokenhearted', '#5c3044', 'Glitter'], ['Desperation', '#d9a48e', 'Matte'], ['Cruel Intentions', '#c4aa92', 'Metallic'], ['Faded Love', '#572434', 'Matte'], ['Dark Romance', '#2b1d1e', 'Matte']] },
+  { brand: 'Girlcult', product: 'Summer Grass', shades: [
+    ['Mint green', '#bcdacb', 'Multichrome', 'Mint to lake green, azure and rose purple'], ['Lemon yellow', '#b6c23c', 'Multichrome', 'Lemon to olive yellow and lake green'], ['Stone green', '#7f9c8c', 'Multichrome', 'Stone green to water blue and lake purple'], ['Emerald green', '#1f5a3c', 'Multichrome', 'Emerald to malachite green and blue purple']] },
+  { brand: 'rom&nd', product: 'Better Than Palette 00 Light & Glitter Garden', shades: [
+    ['Dew Drop', '#e2e6ee', 'Glitter'], ['Twinkle Pink', '#e8ccd0', 'Shimmer'], ['Fairy Glitter', '#dfa6b6', 'Glitter'], ['Shining Rose', '#d9938f', 'Glitter'], ['Purple Fantasy', '#b592c0', 'Glitter'],
+    ['Champagne Flow', '#e0c2a8', 'Shimmer'], ['Glory Ivory', '#d9bda6', 'Glitter'], ['Goldish Tear', '#d2a57c', 'Shimmer'], ['Rainbow Bubble', '#a37f84', 'Glitter'], ['Sparkling Red', '#c17a62', 'Glitter']] },
+  { brand: 'Revolution', product: 'The Simpsons: Raven Bart', shades: [
+    ['The Raven', '#1f1f21', 'Matte'], ["Monkey's Paw", '#a85a4c', 'Matte'], ['Hell Toupée', '#7c3340', 'Matte'], ['Nevermore', '#e6e0d2', 'Shimmer'],
+    ['Eel Pie', '#515c68', 'Shimmer'], ['Unearthly', '#6b3c24', 'Matte'], ['Zombie', '#a67c66', 'Shimmer'], ['Gravestone', '#363539', 'Shimmer']] },
+  { brand: 'Revolution', product: 'The Simpsons: Alien Maggie', shades: [
+    ['Candle in the Wound', '#c04a18', 'Matte'], ['Seance', '#543842', 'Matte'], ['Space Alien', '#38705c', 'Shimmer'], ['Rigel VII', '#efdccb', 'Shimmer'],
+    ['Graveyard', '#77381f', 'Matte'], ['Head Vampire', '#b0364c', 'Shimmer'], ['Crypt Keeper', '#dc9c70', 'Shimmer'], ['Paranormal', '#b9873a', 'Shimmer']] },
+  { brand: 'Revolution', product: 'The Simpsons: Witch Lisa Highlighter Palette', cat: 'highlighter', shades: [
+    ['Haunted House', '#dccfc2', 'Shimmer'], ['Ghost Story', '#dbaa70', 'Shimmer']] },
+  { brand: 'Revolution', product: 'The Simpsons: Spooktacular Face Palette', cat: 'blush', also: ['highlighter'], shades: [
+    ['Evil Twin', '#b0693f', 'Matte'], ['Brains', '#e8808a', 'Matte'], ['Cursed', '#efe0cf', 'Shimmer', '', 'highlighter']] }
+].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));

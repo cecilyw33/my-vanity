@@ -163,6 +163,7 @@ input[type=color].unset { opacity: .35; }
 .shade { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .shade input[type=color] { grid-row: span 2; height: 100%; }
 .shade .kinds { grid-column: 2 / -1; display: flex; gap: 8px; }
+.shade [data-shift] { grid-column: 2 / -1; }
 .shade select { flex: 1; min-width: 0; }
 .solo .shade [data-use] { display: none; }
 .pans { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 0; list-style: none; }

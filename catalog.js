@@ -4,7 +4,8 @@
    top: show this field first, because it decides which other fields appear
    when / not: only show this field if another field has (or does not have) one of these values
    facets: the fields offered as filters
-   life: how many months it usually lasts once opened. lifeBy: the same, by formula */
+   life: how many months it usually lasts once opened. lifeBy: the same, by formula
+   noDates: true leaves out everything about opening and expiry dates */
 
 const num = v => Number(v) || 0;
 const tidy = n => String(Math.round(n * 100) / 100);
@@ -16,7 +17,7 @@ const single = ['kind', [PALETTE]];
 
 const CATALOG = {
   eyeshadow: {
-    label: 'Eyeshadow', one: 'eyeshadow', color: '#564787', ink: '#fff', unit: ['item', 'items'], facets: ['kind', 'finish'], life: 24, lifeBy: { Cream: 12, Liquid: 12, Stick: 12 },
+    label: 'Eyeshadow', one: 'eyeshadow', color: '#564787', ink: '#fff', unit: ['item', 'items'], facets: ['kind', 'finish'], noDates: true,
     icon: '<rect x="2.5" y="4" width="19" height="16" rx="3.5"/><circle cx="8" cy="9.3" r="2.1"/><circle cx="16" cy="9.3" r="2.1"/><circle cx="8" cy="15.2" r="2.1"/><circle cx="16" cy="15.2" r="2.1"/>',
     fields: [
       { k: 'kind', label: 'Single or palette', short: 'Type', type: 'select', opts: ['Single', PALETTE], def: 'Single', top: true },

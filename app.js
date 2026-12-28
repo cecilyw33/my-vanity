@@ -62,7 +62,7 @@ function addMonths(day, n) {
   return isoDay(new Date(y, m - 1 + n, Math.min(d, last), 12));
 }
 // The day it should be replaced: whichever comes first of the printed date and its life after opening.
-const bestBy = i => [i.expires, i.opened && num(i.life) && addMonths(i.opened, num(i.life))].filter(Boolean).sort()[0] || '';
+const bestBy = i => CATALOG[i.cat].noDates ? '' : [i.expires, i.opened && num(i.life) && addMonths(i.opened, num(i.life))].filter(Boolean).sort()[0] || '';
 function ageOf(i) {
   const by = bestBy(i);
   if (!by || num(i.qty) <= 0) return '';
@@ -103,7 +103,7 @@ const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
 function haystack(i) {
   const fams = colorsOf(i).map(s => FAMILIES[familyOf(s.hex)]);
   return [...catsOf(i).map(c => CATALOG[c].label), i.brand, i.product, i.shade, i.location, i.notes, ...fams,
-    ...CATALOG[i.cat].fields.map(f => i[f.k]), ...shadesOf(i).flatMap(s => [s.name, s.finish])].join(' ').toLowerCase();
+    ...CATALOG[i.cat].fields.map(f => i[f.k]), ...shadesOf(i).flatMap(s => [s.name, s.finish, s.shift])].join(' ').toLowerCase();
 }
 const byName = (a, b) => titleOf(a).localeCompare(titleOf(b), undefined, { numeric: true });
 
@@ -157,7 +157,7 @@ function vStash() {
     ${items.length ? `<input type="search" id="q" placeholder="Search ${ui.cat ? esc(CATALOG[ui.cat].label.toLowerCase()) : 'shades, brands, finishes'}" aria-label="Search" value="${esc(ui.q)}" autocomplete="off">` : ''}
     ${home ? `<div class="tiles">${tiles('cat')}${data.items.length ? '<button class="btn quiet" data-act="all">See everything in one list</button>' : ''}</div>`
     : items.length ? `<div class="filters">${facets.join('')}${fams.length ? pick('family', fams, ui.family, 'Color') : ''}
-      <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ['age', 'Old items'], ['sealed', 'Not opened']].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="show" class="${ui.show ? 'on' : ''}" aria-label="Show">${[['', 'Show: all'], ['low', 'Running low'], ...(CATALOG[ui.cat]?.noDates ? [] : [['age', 'Old items'], ['sealed', 'Not opened']])].map(([v, l]) => `<option value="${v}"${ui.show === v ? ' selected' : ''}>${l}</option>`).join('')}</select>
       <select id="sort" aria-label="Sort">${[['name', 'Sort: name'], ['brand', 'Sort: brand'], ['new', 'Sort: newest'], ['color', 'Sort: color']].map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
     <div id="results"></div>`;
   results();
@@ -168,7 +168,7 @@ function results() {
   if (grid) { grid.hidden = !!q.length; if (!q.length) { out.innerHTML = ''; return; } }
   const list = pool().filter(i => [0, 1].every(n => !ui['f' + n] || facetVals(i, facetOf(n).k).includes(ui['f' + n]))
     && (!ui.family || shadesHere(i).some(s => FAMILIES[familyOf(s.hex)] === ui.family))
-    && (!ui.show || (ui.show === 'low' ? isLow(i) : ui.show === 'age' ? ageOf(i) : !i.opened))
+    && (!ui.show || (ui.show === 'low' ? isLow(i) : ui.show === 'age' ? ageOf(i) : !i.opened && !CATALOG[i.cat].noDates))
     && q.every(w => haystack(i).includes(w)));
   if (!list.length) {
     out.innerHTML = q.length || pool().length ? '<div class="empty"><strong>Nothing matches</strong>Try a different search or filter.</div>'
@@ -198,7 +198,7 @@ function byColor(list, q) {
   }).filter(r => !ui.family || FAMILIES[r.fam] === ui.family);
   const groups = [...FAMILIES, 'No color picked'].map((name, n) => [name, rows.filter(r => r.fam === (n < FAMILIES.length ? n : -1))]).filter(g => g[1].length);
   return groups.map(([name, rs]) => `<h2>${name}</h2><ul class="list">${rs.sort((a, b) => a.s.hex && b.s.hex ? lightness(b.s.hex) - lightness(a.s.hex) : 0).map(({ i, s }) => !isPalette(i) ? `<li><button class="row" data-act="open" data-id="${esc(i.id)}">${itemMain(i)}</button></li>`
-    : `<li><button class="row" data-act="open" data-id="${esc(i.id)}"><span class="sw${s.hex ? '' : ' blank'}" style="--c:${esc(s.hex)}">${s.hex ? '' : icon(i.cat)}</span><span class="main"><span class="name">${esc(s.name || 'Unnamed shade')}</span><span class="sub">${esc(join(`In ${titleOf(i)}`, i.brand !== titleOf(i) && i.brand, s.finish))}</span></span></button></li>`).join('')}</ul>`).join('');
+    : `<li><button class="row" data-act="open" data-id="${esc(i.id)}"><span class="sw${s.hex ? '' : ' blank'}" style="--c:${esc(s.hex)}">${s.hex ? '' : icon(i.cat)}</span><span class="main"><span class="name">${esc(s.name || 'Unnamed shade')}</span><span class="sub">${esc(join(`In ${titleOf(i)}`, i.brand !== titleOf(i) && i.brand, s.finish, s.shift))}</span></span></button></li>`).join('')}</ul>`).join('');
 }
 
 /* ---------- looks ----------
@@ -307,8 +307,9 @@ function vWishlist() {
   view.innerHTML = `<div class="head"><h1>Wishlist</h1><button class="btn" data-act="newWish">Add</button></div>
     ${list.length ? `<ul class="list">${list.map(w => {
       const link = safeLink(w.link), id = `data-id="${esc(w.id)}"`;
+      const near = overlap(w), like = near.filter(n => n.mine).length;
       return `<li class="wish"><button class="row" data-act="editWish" ${id}>${w.thumb ? `<span class="sw"><img src="${esc(w.thumb)}" alt=""></span>` : ''}<span class="main"><span class="name">${esc(w.name)}</span><span class="sub">${esc(join(w.cat && CATALOG[w.cat].label, w.price, w.notes))}</span></span><span class="soft">Edit</span></button>
-        <div class="linkkeys">${link ? `<a class="btn small" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open on ${esc(siteName(link))}</a>` : ''}<button class="btn quiet small" data-act="gotWish" ${id}>I got it</button></div></li>`;
+        <div class="linkkeys">${link ? `<a class="btn small" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open on ${esc(siteName(link))}</a>` : ''}<button class="btn quiet small" data-act="overlap" ${id}>${near.length ? `${like} of ${near.length} like yours` : 'Compare with my stash'}</button><button class="btn quiet small" data-act="gotWish" ${id}>I got it</button></div></li>`;
     }).join('')}</ul>` : '<div class="empty"><strong>Your wishlist is empty</strong>Save things you want to buy or try, with a link to the product page.</div>'}
     <h2>Running low</h2>
     ${low.length ? `<ul class="list">${low.map(i => `<li class="row"><button class="row" style="padding:0" data-act="open" data-id="${esc(i.id)}">${itemMain(i)}</button><button class="btn quiet small" data-act="restock" data-id="${esc(i.id)}">Restock</button></li>`).join('')}</ul>`
@@ -316,32 +317,86 @@ function vWishlist() {
 }
 function wishForm(w) {
   const isNew = !w.id;
-  formPhoto = undefined; formCtx = { id: w.id };
+  formPhoto = undefined; formCtx = { id: w.id, cat: w.cat };
   openSheet(`${bar(isNew ? 'Add to wishlist' : 'Edit wish', '<button form="wishForm" type="submit">Save</button>', 'Cancel')}
     <form id="wishForm" data-form="wish" novalidate>
-      <label class="f"><span>What is it?</span><input name="name" value="${esc(w.name)}" maxlength="200" autocomplete="off"></label>
+      <label class="f"><span>What is it?</span><input name="name" value="${esc(w.name)}" maxlength="200" data-list="dl-ready" autocomplete="off"></label>${suggest('dl-ready', READY.map(p => `${p.brand} ${p.product}`))}
       <label class="f"><span>Link to the product page</span><input name="link" inputmode="url" value="${esc(w.link)}" maxlength="4000" placeholder="Paste a link" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
       <div class="pair"><label class="f"><span>Category</span><select name="cat"><option value="">Not set</option>${Object.entries(CATALOG).map(([k, c]) => `<option value="${k}"${w.cat === k ? ' selected' : ''}>${c.label}</option>`).join('')}</select></label>
       <label class="f"><span>Price</span><input name="price" value="${esc(w.price)}" maxlength="50" autocomplete="off"></label></div>
       ${photoField(w)}
+      <div class="f"><span>Its colors<b id="shadeCount"></b></span>
+        <p class="soft">Add these to see what you already have that looks like it. Fast way: add a photo or screenshot of it, tap Pick colors from the photo, then tap each shade.</p>
+        <div id="shades" class="solo">${(w.shades || []).map(s => shadeRow(s, w.cat)).join('')}</div>
+        <button type="button" class="btn quiet wide" data-act="addShade">Add a color</button></div>
       <label class="f"><span>Notes</span><textarea name="notes" maxlength="4000">${esc(w.notes)}</textarea></label>
       <button class="btn wide" type="submit">Save</button>
       ${isNew ? '' : `<button class="btn danger wide" type="button" data-act="deleteWish" data-id="${esc(w.id)}">Remove from wishlist</button>`}
     </form>`);
+  countShades();
 }
 async function saveWish(form) {
   const el = form.elements, name = el.name.value.trim(), link = cleanLink(el.link.value);
   if (!name) { toast('Say what it is first.'); el.name.focus(); return; }
   if (link === null) { toast('That link does not look like a web address.'); el.link.focus(); return; }
   const old = formCtx.id ? wish(formCtx.id) : { id: uid(), added: Date.now() };
-  const next = { id: old.id, added: old.added, name, link, cat: el.cat.value, price: el.price.value.trim(), notes: el.notes.value.trim(), thumb: formPhoto === undefined ? old.thumb : formPhoto?.thumb };
+  const next = { id: old.id, added: old.added, name, link, cat: el.cat.value, price: el.price.value.trim(), notes: el.notes.value.trim(), thumb: formPhoto === undefined ? old.thumb : formPhoto?.thumb,
+    shades: readShades(form).filter(s => s.name || s.hex).map(({ use, ...s }) => s) };
   if (await commit(s => { s('wishes').put(next); savePhoto(s, next.id); })) { dirty = false; closeSheet(); toast(`${name} saved`); }
+}
+/* What you already own that looks like a wish. Colors are compared the way the eye sees them (OKLab distance),
+   and a matte never counts as a match for a shimmer or a color shifter. */
+const plainText = t => (t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// The longest name wins, so "Spooktacular Face Palette" is not taken for "Spooktacular".
+const readyFor = w => READY.filter(p => {
+  const n = plainText(w.name), product = plainText(p.product);
+  return (!w.cat || readyCats(p).includes(w.cat)) && (n === product || (n.includes(product) && n.includes(plainText(p.brand))));
+}).sort((a, b) => b.product.length - a.product.length)[0];
+const readyShades = p => p.shades.map(([name, hex, finish = '', shift = '', use = p.cat || 'eyeshadow']) => ({ name, hex, finish, shift, use }));
+function wishShades(w) {
+  const own = (w.shades || []).filter(s => s.hex), p = !own.length && readyFor(w);
+  return p ? readyShades(p) : own;
+}
+const FLAT = ['Matte', 'Satin', 'Cream', 'Jelly', 'Glossy', 'Sheer', 'Dewy', 'Neon', 'Glow in the dark'];
+const shineOf = f => !f ? '' : shifty(f) || f === 'Color changing' ? 'shift' : FLAT.includes(f) ? 'flat' : 'shine';
+function oklab(hex) {
+  const [r, g, b] = [1, 3, 5].map(n => { const v = parseInt(hex.slice(n, n + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+}
+const CLOSE = .05, SAME = .022;
+function overlap(w) {
+  const want = wishShades(w);
+  if (!want.length) return [];
+  const mine = data.items.filter(i => num(i.qty) > 0).flatMap(i => colorsOf(i).filter(s => s.hex).map(s => ({ i, s, cat: s.use || i.cat, lab: oklab(s.hex) })));
+  return want.map(s => {
+    const lab = oklab(s.hex), shine = shineOf(s.finish), cat = s.use || w.cat;
+    const hits = mine.filter(m => (!cat || m.cat === cat) && (!shine || !shineOf(m.s.finish) || shineOf(m.s.finish) === shine))
+      .map(m => ({ ...m, far: Math.hypot(...lab.map((v, n) => (v - m.lab[n]) * (n ? 1 : .8))) })).filter(m => m.far <= CLOSE).sort((a, b) => a.far - b.far);
+    return { s, mine: hits[0], more: hits.length - 1 };
+  });
+}
+function showOverlap(id) {
+  const w = wish(id);
+  if (!w) return closeSheet();
+  const all = overlap(w), like = all.filter(n => n.mine), fresh = all.filter(n => !n.mine), p = readyFor(w);
+  const have = p && data.items.some(i => i.product === p.product && i.brand === p.brand);
+  const pair = (a, b) => `<span class="sw" style="width:84px;--c:${esc(stripes([a, b]))}"></span>`;
+  openSheet(`${bar('In your stash')}<h1>${esc(w.name)}</h1>
+    ${!all.length ? `<div class="empty"><strong>Add its colors first</strong>Add a photo or screenshot of it, then tap its shades to pick up the colors.</div><button class="btn wide" data-act="editWish" data-id="${esc(id)}">Add colors</button>`
+    : `${have ? '<p><b>You already have this palette.</b></p>' : ''}<p>${like.length ? `${like.length} of ${plural(all.length, all.length === 1 ? 'color' : 'shade')} ${like.length === 1 ? 'is' : 'are'} close to what you have.` : 'Nothing in your stash is close to it.'}</p>
+      ${like.length ? `<h2>You have something close</h2><p class="soft">Left is the wish, right is yours. Tap one to open it.</p><ul class="list">${like.map(({ s, mine: m, more }) => `<li><button class="row" data-act="openNear" data-id="${esc(m.i.id)}" data-wish="${esc(id)}">${pair(s.hex, m.s.hex)}<span class="main"><span class="name">${esc(s.name || 'This color')}</span>
+        <span class="sub">${m.far <= SAME ? 'Almost the same as' : 'Close to'} ${esc(m.s.name || 'an unnamed shade')}${isPalette(m.i) ? ` in ${esc(titleOf(m.i))}` : ''}</span>${m.s.finish || m.s.shift ? `<span class="sub">${esc(join(m.s.finish, m.s.shift))}</span>` : ''}${more ? `<span class="sub">${plural(more, 'more shade')} like it</span>` : ''}</span></button></li>`).join('')}</ul>` : ''}
+      ${fresh.length ? `<h2>New to you</h2><ul class="pans">${fresh.map(({ s }) => `<li><i style="--c:${esc(s.hex)}"></i>${esc(s.name)}<small>${esc(s.finish)}</small>${s.shift ? `<small>${esc(s.shift)}</small>` : ''}</li>`).join('')}</ul>` : ''}
+      <p class="soft">This goes by color and finish, and photos are never exact, so use it as a guide.</p>`}`);
 }
 // Turns a wish into an item. The wish is only removed once the item is saved.
 async function gotWish(w, cat) {
   const back = w.cat ? null : () => pickCategory(w.id);
   const photo = w.thumb && await getPhoto(w.id);
-  itemForm(cat, { product: w.name, notes: w.notes, wishId: w.id, thumb: photo ? w.thumb : undefined }, back);
+  const known = readyFor(w), p = known && (known.cat || 'eyeshadow') === cat && known, ss = wishShades(w);
+  const colors = MAKEUP.includes(cat) && ss.length > 1 ? { kind: PALETTE, also: p && p.also || [], shades: ss.map(s => ({ ...s, use: p ? s.use : cat })) } : ss.length ? { shade: ss[0].name, hex: ss[0].hex, finish: ss[0].finish } : {};
+  itemForm(cat, { product: p ? p.product : w.name, brand: p ? p.brand : '', notes: w.notes, wishId: w.id, thumb: photo ? w.thumb : undefined, ...colors }, back);
   if (photo) formPhoto = { full: photo, thumb: w.thumb };
 }
 
@@ -393,7 +448,7 @@ async function showItem(id) {
     ['Brand', i.brand !== titleOf(i) && i.brand], [c.productLabel || 'Product', i.shade && i.product],
     ...c.fields.filter(f => f.type !== 'color').map(f => [f.label, i[f.k]]),
     ['Also under', isPalette(i) && (i.also || []).map(k => CATALOG[k].label).join(', ')],
-    ['Opened', niceDate(i.opened)], ['Good for', num(i.life) && i.opened && `${i.life} months after opening`], ['Printed date', niceDate(i.expires)],
+    ...(c.noDates ? [] : [['Opened', niceDate(i.opened)], ['Good for', num(i.life) && i.opened && `${i.life} months after opening`], ['Printed date', niceDate(i.expires)]]),
     ['Stored in', i.location], ['Notes', i.notes]
   ].filter(f => f[1]);
   const photo = i.thumb && (await getPhoto(id) || i.thumb);
@@ -401,16 +456,16 @@ async function showItem(id) {
     ${photo ? `<img class="hero" style="--c:var(--card)" src="${esc(photo)}" alt="Photo of ${esc(titleOf(i))}">` : bg && !isPalette(i) ? `<div class="hero flat" style="--c:${esc(bg)}"></div>` : ''}
     <h1>${esc(titleOf(i))}</h1>
     ${by && num(i.qty) > 0 ? `<p>${age === 'past' ? `<span class="tag past">Past its date</span> Best before ${esc(niceDate(by))}` : `${age ? '<span class="tag">Use soon</span> ' : ''}Good until ${esc(niceDate(by))}`}</p>` : ''}
-    ${shades.length ? `<h2>${plural(shades.length, 'shade')}</h2><ul class="pans">${shades.map(s => `<li><i style="--c:${esc(s.hex || 'var(--bg)')}"></i>${esc(s.name)}<small>${esc(join(s.finish, i.also?.length && CATALOG[s.use || i.cat].label))}</small></li>`).join('')}</ul>` : ''}
+    ${shades.length ? `<h2>${plural(shades.length, 'shade')}</h2><ul class="pans">${shades.map(s => `<li><i style="--c:${esc(s.hex || 'var(--bg)')}"></i>${esc(s.name)}<small>${esc(join(s.finish, i.also?.length && CATALOG[s.use || i.cat].label))}</small>${s.shift ? `<small>${esc(s.shift)}</small>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="note" style="margin-top:14px"><div class="stepper"><button data-act="step" data-id="${esc(id)}" data-by="-1" aria-label="One less">−</button>
       <div aria-live="polite"><b>${esc(tidy(num(i.qty)))}</b>${unit(i)}</div><button data-act="step" data-id="${esc(id)}" data-by="1" aria-label="One more">+</button></div>
       <label class="check"><input type="checkbox" data-change="low" data-id="${esc(id)}"${i.low ? ' checked' : ''}>Running low (shows in Wishlist)</label>
-      ${i.opened ? '' : `<button class="btn quiet wide" data-act="openedToday" data-id="${esc(id)}">I opened it today</button>`}</div>
+      ${i.opened || c.noDates ? '' : `<button class="btn quiet wide" data-act="openedToday" data-id="${esc(id)}">I opened it today</button>`}</div>
     ${facts.length ? `<dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}`);
 }
 
 const photoField = o => `<div class="photo" id="photoBox">${photoInner(o.thumb)}</div><div id="tapper"></div>`;
-const photoInner = thumb => `${thumb ? `<img src="${esc(thumb)}" alt="Current photo">` : ''}<label class="btn quiet">${thumb ? 'Change photo' : 'Add photo'}<input type="file" id="photo" accept="image/*"></label>${thumb ? `<button type="button" class="btn danger" data-act="dropPhoto">Remove</button>${$('#wishForm') ? '' : '<button type="button" class="btn quiet" data-act="tapPhoto">Pick colors from the photo</button>'}` : ''}`;
+const photoInner = thumb => `${thumb ? `<img src="${esc(thumb)}" alt="Current photo">` : ''}<label class="btn quiet">${thumb ? 'Change photo' : 'Add photo'}<input type="file" id="photo" accept="image/*"></label>${thumb ? `<button type="button" class="btn danger" data-act="dropPhoto">Remove</button><button type="button" class="btn quiet" data-act="tapPhoto">Pick colors from the photo</button>` : ''}`;
 const suggest = (id, list) => `<datalist id="${id}">${[...new Set(list.filter(Boolean))].map(o => `<option value="${esc(o)}">`).join('')}</datalist>`;
 const past = (k, cat) => data.items.filter(i => !cat || i.cat === cat).map(i => i[k]).filter(Boolean).sort();
 const colorInput = (name, hex, label) => `<input type="color" ${name} class="${hex ? '' : 'unset'}" value="${esc(hex || '#c58a94')}" aria-label="${label}">`;
@@ -436,18 +491,25 @@ function applyWhen(form) {
   $('#shades')?.classList.toggle('solo', !form.querySelector('[name=also]:checked'));
 }
 const FINISHES = [...new Set(MAKEUP.flatMap(k => CATALOG[k].fields.find(f => f.k === 'finish').opts))];
+const shifty = finish => finish === 'Duochrome' || finish === 'Multichrome';
+// Makeup shares one list, because a palette can mix kinds. Nail items use their own finishes.
+const finishesFor = cat => !cat || MAKEUP.includes(cat) ? FINISHES : CATALOG[cat].fields.find(f => f.k === 'finish')?.opts || [];
 const shadeRow = (s, cat) => `<div class="shade">${colorInput('data-hex', s.hex, 'Shade color')}<input data-name value="${esc(s.name)}" maxlength="120" placeholder="Shade name" aria-label="Shade name" autocomplete="off" enterkeyhint="next"><button type="button" class="x" data-act="dropShade" aria-label="Remove shade">×</button>
-  <div class="kinds"><select data-finish aria-label="Shade finish">${options(FINISHES, s.finish, 'Finish')}</select><select data-use aria-label="Used as">${MAKEUP.map(k => `<option value="${k}"${(s.use || cat) === k ? ' selected' : ''}>${CATALOG[k].label}</option>`).join('')}</select></div></div>`;
+  <div class="kinds"><select data-finish aria-label="Shade finish">${options(finishesFor(cat), s.finish, 'Finish')}</select><select data-use aria-label="Used as">${MAKEUP.map(k => `<option value="${k}"${(s.use || cat) === k ? ' selected' : ''}>${CATALOG[k].label}</option>`).join('')}</select></div>
+  <input data-shift value="${esc(s.shift)}" maxlength="120" placeholder="Color shift, like purple to green" aria-label="Color shift" autocomplete="off" enterkeyhint="next"${shifty(s.finish) ? '' : ' hidden'}></div>`;
+const readShades = form => [...form.querySelectorAll('.shade')].map(r => ({ name: $('[data-name]', r).value.trim(), hex: readColor($('[data-hex]', r)), finish: $('[data-finish]', r).value, shift: shifty($('[data-finish]', r).value) ? $('[data-shift]', r).value.trim() : '', use: $('[data-use]', r).value }));
 function addShade(s = {}) {
   $('#shades').insertAdjacentHTML('beforeend', shadeRow({ name: '', hex: '', ...s }, formCtx.cat));
   dirty = true; countShades();
   return $('#shades').lastElementChild;
 }
+// A palette or a wish collects several shades. Anything else has one color.
+const manyShades = () => !!$('#wishForm') || $('#itemForm').elements.kind?.value === PALETTE;
 const countShades = () => {
   const n = $('#shades')?.children.length;
   if (n === undefined) return;
   $('#shadeCount').textContent = n ? ` (${n})` : '';
-  if ($('#tapHint') && $('#itemForm').elements.kind?.value === PALETTE) $('#tapHint').textContent = n ? `${plural(n, 'shade')} so far. Name them below.` : 'Tap each pan to add its shade.';
+  if ($('#tapHint') && manyShades()) $('#tapHint').textContent = n ? `${plural(n, 'shade')} so far. Name them below.` : 'Tap each pan to add its shade.';
 };
 
 function itemForm(cat, i, back) {
@@ -457,7 +519,7 @@ function itemForm(cat, i, back) {
   const pal = 'data-when="kind" data-is="Palette"';
   openSheet(`${bar(isNew ? 'Add ' + c.one : 'Edit', '<button form="itemForm" type="submit">Save</button>', isNew && back ? 'Back' : 'Cancel')}
     <form id="itemForm" data-form="item" novalidate>
-      ${isNew && cat === 'eyeshadow' && !i.shades ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made palette</button>' : ''}
+      ${isNew && !i.shades && READY.some(p => readyCats(p).includes(cat)) ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made palette</button>' : ''}
       ${c.fields.filter(f => f.top).map(f => field(f, i, cat)).join('')}
       <label class="f"><span>Brand</span><input name="brand" value="${esc(i.brand)}" maxlength="200" data-list="dl-brand" autocomplete="off"></label>
       <label class="f"${makeup ? ` ${pal} data-not` : ''}><span>${c.shadeLabel || 'Shade name'}</span><input name="shade" value="${esc(i.shade)}" maxlength="200" autocomplete="off"></label>
@@ -472,10 +534,10 @@ function itemForm(cat, i, back) {
         <div id="shades">${(i.shades || []).map(s => shadeRow(s, cat)).join('')}</div>
         <button type="button" class="btn quiet wide" data-act="addShade">Add a shade</button></div>` : ''}
       <label class="f"><span>${c.unit[1][0].toUpperCase() + c.unit[1].slice(1)} you have</span><input name="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.qty ?? 1)}"></label>
-      <div class="pair"><label class="f"><span>Opened on</span><input type="date" name="opened" value="${esc(i.opened)}"></label>
+      ${c.noDates ? '' : `<div class="pair"><label class="f"><span>Opened on</span><input type="date" name="opened" value="${esc(i.opened)}"></label>
       <label class="f"><span>Good for</span><select name="life"><option value="">Not set</option>${[...new Set([...LIVES, num(life)])].filter(Boolean).sort((a, b) => a - b).map(n => `<option value="${n}"${n === num(life) ? ' selected' : ''}>${n} months</option>`).join('')}</select></label></div>
       <p class="soft" style="margin:-6px 0 14px">Many packages show this in a small open jar symbol, such as 12M. The number filled in here is only a rough guide.</p>
-      <label class="f"><span>Printed expiry date, if it has one</span><input type="date" name="expires" value="${esc(i.expires)}"></label>
+      <label class="f"><span>Printed expiry date, if it has one</span><input type="date" name="expires" value="${esc(i.expires)}"></label>`}
       <label class="f"><span>Where it's stored</span><input name="location" value="${esc(i.location)}" maxlength="200" data-list="dl-loc" autocomplete="off"></label>${suggest('dl-loc', past('location'))}
       <label class="f"><span>Notes</span><textarea name="notes" maxlength="4000">${esc(i.notes)}</textarea></label>
       <label class="check"><input type="checkbox" name="low"${i.low ? ' checked' : ''}>Running low</label>
@@ -485,11 +547,13 @@ function itemForm(cat, i, back) {
   applyWhen($('#itemForm')); countShades();
 }
 // Palettes the app already knows. Picking one fills in the form, ready to check and save.
-function pickReady() {
+const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
+function pickReady(cat) {
   openSheet(`${bar('Ready-made palettes', undefined, 'Back')}<ul class="list">${READY.map((p, n) => {
+    if (!readyCats(p).includes(cat)) return '';
     const have = data.items.some(i => i.product === p.product && i.brand === p.brand);
     return `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade'), have && 'Already in your stash'))}</span></span></button></li>`;
-  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm('eyeshadow', {}, null));
+  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm(cat, {}, null));
 }
 function pickCategory(wishId = '') {
   openSheet(`${bar('What are you adding?')}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
@@ -503,8 +567,8 @@ async function saveItem(form, more) {
   const { cat, id, back, wishId } = formCtx, c = CATALOG[cat], el = form.elements;
   const shown = k => el[k] && !el[k].closest('[hidden]');
   const old = id ? item(id) : { id: uid(), added: Date.now() };
-  const next = { id: old.id, added: old.added, cat, qty: num(el.qty.value), low: el.low.checked, life: num(el.life.value) || '' };
-  for (const k of ['brand', 'product', 'opened', 'expires', 'location', 'notes']) next[k] = el[k].value.trim();
+  const next = { id: old.id, added: old.added, cat, qty: num(el.qty.value), low: el.low.checked, life: el.life ? num(el.life.value) || '' : old.life || '' };
+  for (const k of ['brand', 'product', 'opened', 'expires', 'location', 'notes']) next[k] = el[k] ? el[k].value.trim() : old[k] || '';
   next.shade = shown('shade') ? el.shade.value.trim() : '';
   next.hex = shown('hex') ? readColor(el.hex) : '';
   if (!next.shade && !next.product) {
@@ -515,7 +579,7 @@ async function saveItem(form, more) {
   for (const f of c.fields) if (shown(f.k)) next[f.k] = f.type === 'color' ? readColor(el[f.k]) : el[f.k].value.trim();
   if (isPalette(next)) {
     next.also = [...form.querySelectorAll('[name=also]:checked')].map(x => x.value);
-    next.shades = [...form.querySelectorAll('.shade')].map(r => ({ name: $('[data-name]', r).value.trim(), hex: readColor($('[data-hex]', r)), finish: $('[data-finish]', r).value, use: $('[data-use]', r).value }))
+    next.shades = readShades(form)
       .filter(s => s.name || s.hex).map(s => ({ ...s, use: next.also.includes(s.use) ? s.use : cat }));
   } else if (old.shades?.length && !confirm(`This will no longer be a palette, so its ${plural(old.shades.length, 'shade')} will be removed. Continue?`)) return;
   const same = (a, b) => (a || '').toLowerCase() === (b || '').toLowerCase();
@@ -551,7 +615,7 @@ async function readPhoto(file, size = 1200) {
 // Shows the photo large. Each tap reads the color there: a new shade for a palette, the swatch for anything else.
 async function tapPhoto() {
   if ($('#tapper').innerHTML) { $('#tapper').innerHTML = ''; return; }
-  const src = formPhoto?.full || await getPhoto(formCtx.id), pal = () => $('#itemForm').elements.kind?.value === PALETTE;
+  const src = formPhoto?.full || await getPhoto(formCtx.id), pal = manyShades;
   if (!src) return;
   const img = await loadImage(src);
   $('#tapper').innerHTML = `<p class="soft" id="tapHint" role="status">${pal() ? 'Tap each pan to add its shade.' : 'Tap the color you want.'}</p><div class="tapper"><canvas aria-label="Photo. Tap it to pick a color"></canvas></div>
@@ -608,11 +672,12 @@ async function backup() {
 function checkBackup(b) {
   const text = v => v === undefined || typeof v === 'string', hex = v => !v || HEX.test(v), day = v => !v || /^\d{4}-\d\d-\d\d$/.test(v);
   const cats = v => v === undefined || (Array.isArray(v) && v.every(k => MAKEUP.includes(k)));
+  const shades = v => v === undefined || (Array.isArray(v) && v.every(s => s && typeof s.name === 'string' && hex(s.hex) && text(s.finish) && text(s.shift) && (!s.use || MAKEUP.includes(s.use))));
   const ok = b && b.app === 'glam-stash' && b.version === 1 && STORES.every(s => Array.isArray(b[s]) && b[s].every(r => r && typeof r.id === 'string'))
     && b.items.every(i => Object.hasOwn(CATALOG, i.cat) && titleOf(i) && ['brand', 'product', 'shade', 'notes', 'location', 'thumb', ...CATALOG[i.cat].fields.map(f => f.k)].every(k => text(i[k]))
       && hex(i.hex) && hex(i.hex2) && day(i.opened) && day(i.expires) && cats(i.also)
-      && (i.shades === undefined || (Array.isArray(i.shades) && i.shades.every(s => s && typeof s.name === 'string' && hex(s.hex) && (!s.use || MAKEUP.includes(s.use))))))
-    && b.wishes.every(w => typeof w.name === 'string' && text(w.link) && (!w.cat || Object.hasOwn(CATALOG, w.cat)))
+      && shades(i.shades))
+    && b.wishes.every(w => typeof w.name === 'string' && text(w.link) && shades(w.shades) && (!w.cat || Object.hasOwn(CATALOG, w.cat)))
     && b.looks.every(l => typeof l.name === 'string' && Array.isArray(l.shades) && l.shades.length && l.shades.every(s => s && typeof s.name === 'string' && HEX.test(s.hex)));
   if (!ok) throw new Error('not a backup');
 }
@@ -667,10 +732,11 @@ const acts = {
       if (await commit(s => s('items').put({ ...i, ...reset, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
     });
   },
-  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(); },
+  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
   useReady: el => {
     const p = READY[el.dataset.n];
-    itemForm('eyeshadow', { kind: PALETTE, brand: p.brand, product: p.product, formula: 'Pressed powder', shades: p.shades.map(([name, hex, finish = '']) => ({ name, hex, finish, use: 'eyeshadow' })) }, pickReady);
+    const from = formCtx.cat;
+    itemForm(p.cat || 'eyeshadow', { kind: PALETTE, brand: p.brand, product: p.product, formula: CATALOG[p.cat || 'eyeshadow'].fields.find(f => f.k === 'formula').opts[0], also: p.also || [], shades: readyShades(p) }, () => pickReady(from));
     dirty = true;
   },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },
@@ -684,8 +750,10 @@ const acts = {
   openLook: el => showLook(data.looks.find(l => l.id === el.dataset.id)),
   deleteLook: async el => { if (confirm("Delete this look? This can't be undone.") && await commit(s => s('looks').delete(el.dataset.id))) { closeSheet(); toast('Look deleted'); } },
   newWish: () => wishForm({}),
+  overlap: el => showOverlap(el.dataset.id),
+  openNear: async el => { const { id, wish: w } = el.dataset; await showItem(id); goBack = () => showOverlap(w); },
   editWish: el => wishForm(wish(el.dataset.id)),
-  gotWish: el => { const w = wish(el.dataset.id); return w.cat ? gotWish(w, w.cat) : pickCategory(w.id); },
+  gotWish: el => { const w = wish(el.dataset.id), p = readyFor(w), cat = p ? p.cat || 'eyeshadow' : w.cat; return cat ? gotWish(w, cat) : pickCategory(w.id); },
   deleteWish: async el => {
     const w = wish(el.dataset.id);
     if (!confirm(`Remove ${w.name} from your wishlist?`)) return;
@@ -719,13 +787,18 @@ document.addEventListener('change', async e => {
   if (t.id === 'mixN') { mix.n = Number(t.value); mix.shades = []; mix.locked = []; render(); }
   if (t.id === 'mixCrease') { mix.creases = Number(t.value); mix.shades = []; mix.locked = []; render(); }
   if (t.id === 'mixFrom') { mix.from = t.value; mix.shades = []; mix.locked = []; render(); }
+  if (t.matches('[data-finish]')) $('[data-shift]', t.closest('.shade')).hidden = !shifty(t.value);
   if (t.closest('#itemForm')) {
     applyWhen($('#itemForm'));
     if (t.name === 'life') formCtx.lifeTouched = true;
-    if (['formula', 'kind'].includes(t.name) && !formCtx.lifeTouched) {
+    if (['formula', 'kind'].includes(t.name) && t.form.elements.life && !formCtx.lifeTouched) {
       const c = CATALOG[formCtx.cat], el = t.form.elements;
       el.life.value = c.lifeBy?.[el.formula?.value] || c.lifeBy?.[el.kind?.value] || c.life || '';
     }
+  }
+  if (t.closest('#wishForm') && t.name === 'cat') {
+    formCtx.cat = t.value;
+    document.querySelectorAll('[data-finish]').forEach(f => { f.innerHTML = options(finishesFor(t.value), f.value, 'Finish'); });
   }
   if (t.id === 'photo' && t.files[0]) {
     try { formPhoto = await readPhoto(t.files[0]); dirty = true; $('#photoBox').innerHTML = photoInner(formPhoto.thumb); $('#tapper').innerHTML = ''; }
@@ -736,7 +809,7 @@ document.addEventListener('change', async e => {
 });
 // Return on the keyboard moves to the next shade instead of saving the whole form.
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !e.target.matches('.shade [data-name]')) return;
+  if (e.key !== 'Enter' || !e.target.matches('.shade [data-name], .shade [data-shift]')) return;
   e.preventDefault();
   $('[data-name]', e.target.closest('.shade').nextElementSibling || addShade()).focus();
 });
