@@ -71,7 +71,7 @@ const wornNow = x => lastWorn(x) === today();
 const wearButton = (x, act) => `<button class="btn quiet wide" data-act="${act}" data-id="${esc(x.id)}" aria-pressed="${wornNow(x)}">${wornNow(x) ? '✓ Worn today (tap to undo)' : 'I wore this today'}</button>`;
 const tags = i => isLow(i) ? '<span class="tag">Running low</span>' : '';
 // Every color in an item, for the color filter and color sort.
-const colorsOf = i => isPalette(i) ? shadesOf(i) : [{ name: titleOf(i), hex: i.hex, finish: finishOf(i) }];
+const colorsOf = i => isPalette(i) ? shadesOf(i) : [{ name: titleOf(i), hex: i.hex, hex2: i.hex2, finish: finishOf(i), shift: i.shift }];
 function paint(i) {
   if (!isPalette(i)) return !i.hex ? '' : i.hex2 ? `linear-gradient(135deg,${i.hex} 25%,${i.hex2} 75%)` : i.hex;
   const all = shadesOf(i).map(s => s.hex).filter(Boolean);
@@ -236,11 +236,24 @@ function hsl(hex) {
 }
 /* One blush and one highlighter to go with the eyes. Warm eyes lean coral and gold, cool eyes lean pink and icy.
    They come from the whole stash, since one or two eyeshadow palettes rarely hold them. */
-const FACE = { blush: 'Blush', highlighter: 'Highlighter' };
+const FACE = { eyeliner: 'Eyeliner', blush: 'Blush', highlighter: 'Highlighter' }, CHEEKS = ['blush', 'highlighter'];
+const skipLiner = () => meta.get('skipLiner') === 'yes';
 const warmth = ([, a, b]) => b / Math.max(Math.hypot(a, b), .03);
 const facePool = cat => data.items.filter(i => num(i.qty) > 0 && catsOf(i).includes(cat)).flatMap(i => colorsOf(i).filter(s => s.hex && (s.use || i.cat) === cat)
-  .map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, finish: s.finish || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
+  .map(s => ({ key: `${i.id}|${s.name}|${s.hex}`, itemId: i.id, name: s.name || 'Unnamed shade', hex: s.hex, hex2: s.hex2, finish: s.finish || '', shift: s.shift || '', from: isPalette(i) ? titleOf(i) : i.brand || '' })));
+// Eyeliner should repeat a color in the look but still stand out from the lid. Color-shifting ones come up more often.
+function pickLiner() {
+  if (skipLiner()) { mix.face.eyeliner = undefined; return; }
+  const eyes = mix.shades.filter(Boolean).map(s => oklab(s.hex)), lid = mix.shades[spotsNow().indexOf('Lid')], before = mix.face.eyeliner?.key;
+  const lidL = lid ? oklab(lid.hex)[0] : .7, size = c => Math.hypot(c[1], c[2]);
+  mix.face.eyeliner = draw(facePool('eyeliner').map(s => {
+    const mine = [s.hex, s.hex2].filter(Boolean).map(oklab);
+    const echo = Math.max(...mine.flatMap(m => eyes.map(e => (m[1] * e[1] + m[2] * e[2]) / Math.max(size(m) * size(e), .0016))));
+    return { s, w: Math.exp(2.5 * echo) * (.3 + Math.abs(mine[0][0] - lidL)) * (shifty(s.finish) ? 1.8 : 1) * (s.key === before ? .15 : 1) };
+  }));
+}
 function pickFace(cat) {
+  if (cat === 'eyeliner') return pickLiner();
   const eyes = mix.shades.filter(Boolean).map(s => oklab(s.hex)), before = mix.face[cat]?.key;
   const [a, b] = [1, 2].map(n => eyes.reduce((t, c) => t + c[n], 0)), tone = warmth([0, a, b]);
   const goal = cat === 'blush' ? .35 + .4 * tone : .5 + .5 * tone;
@@ -289,7 +302,7 @@ function inkOn(hex) {
   return .2126 * r + .7152 * g + .0722 * b > .179 ? '#000' : '#fff';
 }
 const LOCK = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"${on ? ' fill="currentColor"' : ''}/><path d="M8 11V7.5a4 4 0 0 1 ${on ? '8 0V11' : '7.6-1.8'}"/></svg>`;
-const lookBar = (s, spot, lock = '') => `<li style="background:${esc(s.hex)};color:${inkOn(s.hex)}"><span><small>${esc(spot)}</small><b>${esc(s.name)}</b><small>${esc(join(s.from, s.finish))}</small></span>${lock}</li>`;
+const lookBar = (s, spot, lock = '') => `<li style="background:${esc(s.hex)};color:${inkOn(s.hex)}"><span><small>${esc(spot)}</small><b>${esc(s.name)}</b><small>${esc(join(s.from, s.finish, s.shift))}</small></span>${lock}</li>`;
 function vLooks() {
   const all = shadowPool(), owned = data.items.filter(i => catsOf(i).includes('eyeshadow') && isPalette(i));
   const gone = id => id && !owned.some(i => i.id === id);
@@ -298,10 +311,10 @@ function vLooks() {
   mix.shades.forEach((s, n) => { if (s && !have.has(s.key)) { mix.shades[n] = null; mix.locked[n] = false; } }); // edited or deleted since
   if (all.length >= mix.n && (mix.shades.length !== mix.n || mix.shades.some(s => !s))) shuffleLook();
   const ready = all.length >= mix.n;
-  // Swap out a blush or highlighter that was edited or deleted, and fill one in if it was just added.
+  // Swap out an eyeliner, blush or highlighter that was edited or deleted, and fill one in if it was just added.
   if (ready) Object.keys(FACE).forEach(k => { if (!facePool(k).some(s => s.key === mix.face[k]?.key)) { mix.keep[k] = false; pickFace(k); } });
   const lockKey = (n, name, on) => `<button data-act="lock" data-n="${n}" aria-pressed="${!!on}" aria-label="Keep ${esc(name)}">${LOCK(on)}</button>`;
-  const cheeks = Object.keys(FACE).filter(k => mix.face[k]), missing = Object.keys(FACE).filter(k => !mix.face[k]);
+  const cheeks = CHEEKS.filter(k => mix.face[k]), missing = CHEEKS.filter(k => !mix.face[k]), liner = mix.face.eyeliner;
   view.innerHTML = `<div class="head"><h1>Looks</h1>${ready ? '<button class="btn quiet" data-act="saveLook">Save look</button>' : ''}</div>
     <div class="filters"><select id="mixMood" aria-label="Mood" style="flex-basis:100%">${options(MOODS, mix.mood)}</select>
       <select id="mixN" aria-label="How many shades">${[3, 4, 5, 6, 7].map(n => `<option value="${n}"${n === mix.n ? ' selected' : ''}>${n} shades</option>`).join('')}</select>
@@ -309,19 +322,23 @@ function vLooks() {
       ${owned.length ? `<select id="mixFrom" aria-label="Which eyeshadows to use" style="flex-basis:100%"><option value="">Use all my eyeshadows</option>${owned.sort(byName).map(i => `<option value="${esc(i.id)}"${i.id === mix.from ? ' selected' : ''}>Only ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}
       ${mix.from && owned.length > 1 ? `<select id="mixFrom2" aria-label="Second palette" style="flex-basis:100%"><option value="">Add a second palette</option>${owned.filter(i => i.id !== mix.from).map(i => `<option value="${esc(i.id)}"${i.id === mix.from2 ? ' selected' : ''}>and ${esc(titleOf(i))}</option>`).join('')}</select>` : ''}</div>
     ${ready ? `<ul class="look">${mix.shades.map((s, n) => lookBar(s, spotsNow()[n], lockKey(n, s.name, mix.locked[n]))).join('')}</ul>
+      <h2>Eyeliner</h2>${liner ? `<ul class="look">${lookBar(liner, 'If you want some', lockKey('eyeliner', liner.name, mix.keep.eyeliner))}</ul>` : skipLiner() ? '' : '<p class="soft">Add an eyeliner with a color to your stash to get a suggestion here.</p>'}
+      ${liner || skipLiner() ? `<button class="btn quiet small" style="margin-top:8px" data-act="skipLiner">${skipLiner() ? 'Suggest an eyeliner' : 'Skip eyeliner'}</button>` : ''}
       <h2>For your cheeks</h2>${cheeks.length ? `<ul class="look cheeks">${cheeks.map(k => lookBar(mix.face[k], FACE[k], lockKey(k, mix.face[k].name, mix.keep[k]))).join('')}</ul>` : ''}
       ${missing.length ? `<p class="soft">Add a ${missing.join(' and a ')} with a color to your stash to get a suggestion here.</p>` : ''}
       <button class="btn wide" data-act="shuffle">Shuffle</button><p class="soft">Tap a lock to keep that shade while the others change.</p>`
       : `<div class="empty"><strong>Not enough colors yet</strong>${mix.from ? `${mix.from2 ? 'These palettes need' : 'This palette needs'} at least ${mix.n} shades with a color.` : `Add at least ${mix.n} eyeshadows with a color, or one palette with its shades, and this will put looks together for you.`}</div>`}
     ${data.looks.length ? `<h2>Saved looks</h2><ul class="list">${[...data.looks].sort((a, b) => b.added - a.added).map(l => `<li><button class="row" data-act="openLook" data-id="${esc(l.id)}">${l.thumb ? `<span class="sw" style="width:84px"><img src="${esc(l.thumb)}" alt=""></span>` : `<span class="sw" style="width:84px;--c:${esc(stripes(l.shades.filter(s => !isFace(s)).map(s => s.hex)))}"></span>`}<span class="main"><span class="name">${esc(l.name)}</span><span class="sub">${esc(l.shades.filter(s => !isFace(s)).map(s => s.name).join(', '))}</span><span class="sub">${wornText(l)}</span>${resting(l) ? '<span class="tag">Try it again</span>' : ''}</span></button></li>`).join('')}</ul>` : ''}`;
 }
+const isLiner = s => s.spot === FACE.eyeliner;
 const isFace = s => Object.values(FACE).includes(s.spot);
 async function showLook(l) {
-  const eyes = l.shades.filter(s => !isFace(s)), cheeks = l.shades.filter(isFace), photo = l.thumb && (await getPhoto(l.id) || l.thumb);
+  const eyes = l.shades.filter(s => !isFace(s)), liner = l.shades.filter(isLiner), cheeks = l.shades.filter(s => isFace(s) && !isLiner(s)), photo = l.thumb && (await getPhoto(l.id) || l.thumb);
   openSheet(`${bar('Saved look')}<h1>${esc(l.name)}</h1><p class="soft">${wornText(l)}</p>
     ${photo ? `<img class="hero mine" src="${esc(photo)}" alt="Your photo of ${esc(l.name)}">` : ''}
     <div class="photo"><label class="btn quiet">${photo ? 'Change photo' : 'Add a photo of how it turned out'}<input type="file" id="lookPhoto" data-id="${esc(l.id)}" accept="image/*"></label>${photo ? `<button class="btn danger" data-act="dropLookPhoto" data-id="${esc(l.id)}">Remove photo</button>` : ''}</div>
     <ul class="look">${eyes.map(s => lookBar(s, s.spot)).join('')}</ul>
+    ${liner.length ? `<h2>Eyeliner</h2><ul class="look">${liner.map(s => lookBar(s, s.spot)).join('')}</ul>` : ''}
     ${cheeks.length ? `<h2>For your cheeks</h2><ul class="look cheeks">${cheeks.map(s => lookBar(s, s.spot)).join('')}</ul>` : ''}
     ${wearButton(l, 'wearLook')}
     <button class="btn danger wide" data-act="deleteLook" data-id="${esc(l.id)}">Delete this look</button>`);
@@ -553,6 +570,7 @@ function itemForm(cat, i, back) {
   const pal = 'data-when="kind" data-is="Palette"';
   openSheet(`${bar(isNew ? 'Add ' + c.one : 'Edit', '<button form="itemForm" type="submit">Save</button>', isNew && back ? 'Back' : 'Cancel')}
     <form id="itemForm" data-form="item" novalidate>
+      ${isNew && cat === 'eyeliner' && !i.shade ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made eyeliner</button>' : ''}
       ${isNew && !i.shades && READY.some(p => readyCats(p).includes(cat)) ? '<button type="button" class="btn quiet wide" style="margin:0 0 14px" data-act="pickReady">Choose a ready-made palette</button>' : ''}
       ${c.fields.filter(f => f.top).map(f => field(f, i, cat)).join('')}
       <label class="f"><span>Brand</span><input name="brand" value="${esc(i.brand)}" maxlength="200" data-list="dl-brand" autocomplete="off"></label>
@@ -584,6 +602,12 @@ function pickReady(cat) {
     const have = data.items.some(i => i.product === p.product && i.brand === p.brand);
     return `<li><button class="row" data-act="useReady" data-n="${n}"><span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span><span class="main"><span class="name">${esc(p.product)}</span><span class="sub">${esc(join(p.brand, plural(p.shades.length, 'shade'), have && 'Already in your stash'))}</span></span></button></li>`;
   }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm(cat, {}, null));
+}
+function pickLinerReady() {
+  openSheet(`${bar('Ready-made eyeliners', undefined, 'Back')}<ul class="list">${LINERS.map((l, n) => {
+    const have = data.items.some(i => i.cat === 'eyeliner' && i.brand === l.brand && i.shade === l.shade);
+    return `<li><button class="row" data-act="useLiner" data-n="${n}"><span class="sw" style="--c:${esc(paint(l))}"></span><span class="main"><span class="name">${esc(l.shade)}</span><span class="sub">${esc(join(l.brand, l.product, l.finish, l.shift))}</span>${have ? '<span class="sub">Already in your stash</span>' : ''}</span></button></li>`;
+  }).join('')}</ul><p class="soft">The colors come from product photos, so yours may look a little different. Tap any color to adjust it.</p>`, () => itemForm('eyeliner', {}, null));
 }
 function pickCategory(wishId = '') {
   openSheet(`${bar('What are you adding?')}<div class="tiles" data-wish="${esc(wishId)}">${tiles('newItem')}</div>`);
@@ -620,7 +644,7 @@ async function saveItem(form, more) {
   if (!await commit(s => { s('items').put(next); savePhoto(s, next.id); if (wishId) { s('wishes').delete(wishId); s('photos').delete(wishId); } })) return;
   dirty = false;
   if (more) {
-    const like = { ...next, id: undefined, shade: '', hex: '', hex2: '', thumb: undefined, notes: '', low: false, qty: 1, worn: undefined, shades: [] };
+    const like = { ...next, id: undefined, shade: '', hex: '', hex2: '', shift: '', thumb: undefined, notes: '', low: false, qty: 1, worn: undefined, shades: [] };
     if (isPalette(next)) like.product = '';
     itemForm(cat, like, wishId ? null : back); toast(`${titleOf(next)} saved`);
     $('#itemForm').elements[isPalette(next) ? 'product' : 'shade'].focus();
@@ -773,7 +797,8 @@ const acts = {
       if (await commit(s => s('items').put({ ...i, qty: Math.round((num(i.qty) + n) * 100) / 100, low: false }))) { dirty = false; closeSheet(); toast(`${titleOf(i)} restocked`); }
     });
   },
-  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) pickReady(formCtx.cat); },
+  pickReady: () => { if (!dirty || confirm('Leave without saving your changes?')) formCtx.cat === 'eyeliner' ? pickLinerReady() : pickReady(formCtx.cat); },
+  useLiner: el => { itemForm('eyeliner', { kind: 'Gel pencil', ...LINERS[el.dataset.n] }, pickLinerReady); dirty = true; },
   useReady: el => {
     const p = READY[el.dataset.n];
     const from = formCtx.cat;
@@ -782,10 +807,11 @@ const acts = {
   },
   shuffle: () => { shuffleLook(); render(); $('[data-act=shuffle]').focus({ preventScroll: true }); },
   lock: el => { const n = el.dataset.n, set = n in FACE ? mix.keep : mix.locked; set[n] = !set[n]; render(); $(`[data-act=lock][data-n="${n}"]`).focus({ preventScroll: true }); },
+  skipLiner: () => { meta.set('skipLiner', skipLiner() ? '' : 'yes'); mix.keep.eyeliner = false; pickLiner(); render(); $('[data-act=skipLiner]')?.focus({ preventScroll: true }); },
   saveLook: () => askFor('Save look', 'Name', `<input name="value" value="Look ${data.looks.length + 1}" maxlength="200" autocomplete="off">`, async input => {
     const name = input.value.trim();
     if (!name) { toast('Give it a name first.'); input.focus(); return; }
-    const keep = (s, spot) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, from: s.from, spot });
+    const keep = (s, spot) => ({ itemId: s.itemId, name: s.name, hex: s.hex, finish: s.finish, shift: s.shift || '', from: s.from, spot });
     const shades = [...mix.shades.map((s, n) => keep(s, spotsNow()[n])), ...Object.keys(FACE).filter(k => mix.face[k]).map(k => keep(mix.face[k], FACE[k]))];
     if (await commit(s => s('looks').put({ id: uid(), added: Date.now(), name, shades }))) { dirty = false; closeSheet(); toast(`${name} saved`); }
   }),

@@ -122,3 +122,13 @@ const READY = [
   { brand: 'Fenty Beauty', product: "Killawatt Foil Duo: Sand Castle / Mint'd Mojito", cat: 'highlighter', shades: [
     ['Sand Castle', '#b48a70', 'Metallic'], ["Mint'd Mojito", '#b9dcdc', 'Metallic']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
+
+/* Ready-made eyeliners. hex2 is the color it shifts to. */
+const LINERS = [
+  { brand: 'ColourPop', product: 'Crème Gel Liner', shade: 'Joy Ride', finish: 'Matte', hex: '#5a1626', waterproof: 'Yes' },
+  { brand: 'Fenty Beauty', product: "Chrome Catch'r Shade-Shifting Gel Eyeliner", shade: "Anoma'lit", finish: 'Multichrome', hex: '#6f4a7c', hex2: '#6a8c4a', shift: 'Purple to green' },
+  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Buzz', finish: 'Multichrome', hex: '#2f7fa6', hex2: '#5a3d98', shift: 'Teal blue to purple', waterproof: 'Yes' },
+  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Chroma', finish: 'Multichrome', hex: '#b4c0dc', hex2: '#dba6bf', shift: 'Icy blue to pink', waterproof: 'Yes' },
+  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Phoenix', finish: 'Multichrome', hex: '#d6cc98', hex2: '#b7d2bf', shift: 'Gold to green-gold to soft aqua', waterproof: 'Yes' },
+  { brand: 'Moira', product: 'Supernova Multichrome Gel Liner', shade: 'Rhea', finish: 'Multichrome', hex: '#6f8f2a', hex2: '#1f7d4c', shift: 'Olive green to emerald', waterproof: 'Yes' }
+];
