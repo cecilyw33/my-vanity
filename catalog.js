@@ -61,7 +61,9 @@ const CATALOG = {
     icon: '<path d="M10 4c1 5.5 2.5 7 8 8-5.5 1-7 2.5-8 8-1-5.5-2.5-7-8-8 5.5-1 7-2.5 8-8z"/><path d="M19 2.5v5M16.5 5h5M19.5 17v4M17.5 19h4"/>',
     fields: [
       { k: 'kind', label: 'Single or palette', short: 'Type', type: 'select', opts: ['Single', PALETTE], def: 'Single', top: true },
-      { k: 'finish', label: 'Finish', type: 'select', opts: ['Soft glow', 'Dewy', 'Shimmer', 'Metallic', 'Glitter', 'Duochrome'], not: single },
+      { k: 'finish', label: 'Finish', type: 'select', opts: ['Soft glow', 'Dewy', 'Shimmer', 'Metallic', 'Glitter', 'Duochrome', 'Multichrome'], not: single },
+      { k: 'hex2', label: 'Shifts to', type: 'color', when: ['finish', ['Duochrome', 'Multichrome']] },
+      { k: 'shift', label: 'Color shift', type: 'text', when: ['finish', ['Duochrome', 'Multichrome']] },
       { k: 'formula', label: 'Formula', type: 'select', opts: ['Powder', 'Loose powder', 'Cream', 'Liquid', 'Stick'] }
     ]
   },

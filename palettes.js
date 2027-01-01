@@ -147,10 +147,28 @@ const READY = [
     ['1: brick', '#8d4030'], ['2: mauve taupe', '#7a6163', 'Shimmer'], ['3: auburn', '#7c3018', 'Matte'], ['4: cream', '#e0c8a8', 'Matte'],
     ['5: copper', '#b8664a', 'Shimmer'], ['6: burnt orange', '#91481d', 'Matte'], ['7: plum black', '#35252a', 'Matte'], ['8: champagne taupe', '#a68d82', 'Shimmer'],
     ['9: cool brown', '#56433a', 'Matte'], ['10: espresso', '#3a2220', 'Matte'], ['11: rosy brown', '#6e5350', 'Shimmer'], ['12: tan', '#a5783f', 'Matte'],
-    ['13: bronze', '#9a6c45', 'Shimmer'], ['14: red brown', '#52261c', 'Matte'], ['15: soft black', '#3c302e', 'Shimmer'], ['16: taupe', '#82695e', 'Shimmer']] }
+    ['13: bronze', '#9a6c45', 'Shimmer'], ['14: red brown', '#52261c', 'Matte'], ['15: soft black', '#3c302e', 'Shimmer'], ['16: taupe', '#82695e', 'Shimmer']] },
+  { brand: "Oden's Eye", product: 'Hela', shades: [
+    ['Rebirth', '#f8de96', 'Matte'], ['Fluorescence', '#d0d268', 'Shimmer'], ['Underworld', '#e6c04e', 'Matte'], ['Decay', '#6f584b', 'Matte'],
+    ['Golden Bridge', '#aa9a3e', 'Shimmer'], ['Moss', '#ada556', 'Matte'], ['Venom', '#74b264', 'Shimmer'], ['Ouroboros', '#2a4d49', 'Matte'],
+    ['Wolf', '#b8804a', 'Matte'], ['Hela', '#fc8eae', 'Matte'], ['Hellfire', '#eab0a2', 'Shimmer'], ['Goddess', '#da327f', 'Matte'],
+    ['Double-side', '#e2c8ca', 'Multichrome', 'Golden green to pink'], ['River', '#b0a2ab', 'Shimmer'], ['Soot', '#42293a', 'Matte'], ['Complete', '#565a64', 'Shimmer']] },
+  { brand: 'Ensley Reign', product: 'Underland', shades: [
+    ['Twisted Rabbit', '#dfe5ea', 'Matte'], ['Wicked Wildflowers', '#c9b3cc', 'Multichrome', 'Pink to aqua and yellow-green'], ['The Red Queen', '#b0262c', 'Multichrome', 'Red to orange'], ['Surreal', '#b0623a', 'Multichrome', 'Copper to gold and yellow-green'], ['Nonsense', '#1e181d', 'Matte'],
+    ['Shatter Looking Glass', '#7f9ab8', 'Multichrome', 'Silvery aqua to blue and violet'], ["Cheshire's Curse", '#47304a', 'Matte'], ['Wicked Rose', '#662020', 'Matte'], ['Hallucination', '#8a7f42', 'Matte'], ['Jabberwocky', '#6a4560', 'Multichrome', 'Teal to red and copper'],
+    ['Dreadful Dreams', '#2c6a74', 'Matte'], ['Shadowland', '#34505f', 'Duochrome', 'Teal to blue'], ['Behead', '#7c5a5e', 'Multichrome', 'Silvery teal to red and peach'], ['Chaos', '#8f8a34', 'Duochrome', 'Gold to lime green'], ['Rabbit Hole', '#223540', 'Matte']] },
+  { brand: 'J.Cat Beauty', product: 'Dia & Noche: Dia', shades: [
+    ['Ready, Set, Go', '#fccdb8', 'Matte'], ['Ocean Drench', '#4768c0', 'Matte'], ['Nap Time', '#8a4f3a', 'Matte'], ['Sol', '#f4733f', 'Matte'], ['Work Hard', '#8c7a50', 'Matte'],
+    ['Wanderlust', '#c480aa', 'Shimmer'], ['Wide Awake Mindset', '#bb6a72', 'Shimmer'], ['Lost in the Day Dream', '#d2dce4', 'Shimmer'], ['Morning Glory', '#f5d6ae', 'Shimmer'], ['Sweet Picnic', '#e5a59a', 'Shimmer'],
+    ['Free Time = Play Time', '#2699a8', 'Shimmer'], ['OMW!', '#d8753f', 'Shimmer'], ['Well Spent Day', '#e9b8ae', 'Shimmer'], ['Beam of Light', '#b54e6c', 'Shimmer'], ['Ring the Alarm', '#62407e', 'Shimmer']] },
+  { brand: 'J.Cat Beauty', product: 'Dia & Noche: Noche', shades: [
+    ['Meditate', '#f3b294', 'Matte'], ['Dusk to Dawn', '#de8258', 'Matte'], ['Boogeyman', '#985844', 'Matte'], ['Late Night Snack', '#3c6778', 'Matte'], ['Express Gratitude', '#8e4447', 'Matte'],
+    ['Luna', '#bf865c', 'Shimmer'], ['Crystal Fog', '#a9a2ac', 'Shimmer'], ['Play Harder', '#5b8176', 'Shimmer'], ['Rem', '#c49a96', 'Shimmer'], ['Night Thinker', '#705c48', 'Shimmer'],
+    ['Exhale the Past', '#9a7486', 'Shimmer'], ['Unplug from the World', '#c28873', 'Shimmer'], ['Night @ the Museum', '#934c44', 'Shimmer'], ['Radiance Sunset', '#b04449', 'Shimmer'], ['After Hours', '#4e6350', 'Shimmer']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
-/* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found. */
+/* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found.
+   NARS Laguna, Canmake Innocent Crystal and ColourPop Showtime are colored from written descriptions. */
 const SINGLES = [
   { cat: 'eyeliner', kind: 'Gel pencil', brand: 'ColourPop', product: 'Crème Gel Liner', shade: 'Joy Ride', finish: 'Matte', hex: '#5a1626', waterproof: 'Yes' },
   { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Fenty Beauty', product: "Chrome Catch'r Shade-Shifting Gel Eyeliner", shade: "Anoma'lit", finish: 'Multichrome', hex: '#6f4a7c', hex2: '#6a8c4a', shift: 'Purple to green' },
@@ -169,5 +187,28 @@ const SINGLES = [
   { cat: 'lips', kind: 'Lip liner', brand: 'Ioni', product: 'Lip Pencil', shade: 'True Brown', finish: 'Matte', hex: '#7a4f3e' },
   { cat: 'lips', kind: 'Lipstick', brand: 'NYX', product: 'Lip Lingerie Push-Up', shade: 'Exotic', finish: 'Matte', undertone: 'Warm', hex: '#7f2526' },
   { cat: 'lips', kind: 'Lipstick', brand: 'Revlon', product: 'Super Lustrous Lipstick', shade: 'Rum Raisin', finish: 'Cream', hex: '#7d3b3e' },
-  { cat: 'lips', kind: 'Lip oil', brand: 'Revolution', product: 'Pout Lip Oil', shade: 'Midnight Black', finish: 'Sheer', hex: '#2b2b2d' }
-];
+  { cat: 'lips', kind: 'Lip oil', brand: 'Revolution', product: 'Pout Lip Oil', shade: 'Midnight Black', finish: 'Sheer', hex: '#2b2b2d' },
+  { cat: 'eyeliner', kind: 'Cake', brand: 'Glam Vice', product: 'Retro Liner', shade: 'Antique Gold', finish: 'Metallic', hex: '#cda247' },
+  { cat: 'eyeliner', kind: 'Cake', brand: 'Glam Vice', product: 'Retro Liner', shade: 'Bandana', finish: 'Matte', hex: '#c3241f' },
+  { cat: 'eyeliner', kind: 'Cake', brand: 'Glam Vice', product: 'Retro Liner', shade: 'Sugary Apple', finish: 'Metallic', hex: '#ad343a' },
+  { cat: 'eyeliner', kind: 'Cake', brand: 'Glam Vice', product: 'Retro Liner', shade: 'Wilderness', finish: 'Matte', hex: '#5e4139' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Canmake', product: 'Jewelry Shadow Veil', shade: '01 Innocent Crystal', finish: 'Glitter', hex: '#dfe1e6' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'L.A. Girl', product: 'Shade Shifter Duo Chrome Eyeshadow', shade: 'Jade', finish: 'Duochrome', formula: 'Pressed powder', hex: '#4fae6c', hex2: '#b9b85a', shift: 'Green to gold' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Earthling', finish: 'Shimmer', formula: 'Liquid', hex: '#b96f45' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Idol', finish: 'Metallic', formula: 'Liquid', hex: '#cdbb68' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Prince', finish: 'Metallic', formula: 'Liquid', hex: '#d8bc84' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Ulta Beauty Collection', product: 'Bouncy Cream Eyeshadow', shade: 'Buttercream', finish: 'Shimmer', formula: 'Cream', hex: '#e3cdc4' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'wet n wild', product: 'Chameleon Chrome Eyeshadow', shade: 'Comet Couture', finish: 'Multichrome', formula: 'Pressed powder', hex: '#b8862f', hex2: '#a9b25c', shift: 'Golden bronze to green-gold' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'wet n wild', product: 'Chameleon Chrome Eyeshadow', shade: 'Nebula Rush', finish: 'Multichrome', formula: 'Pressed powder', hex: '#b0305f', hex2: '#8fa050', shift: 'Berry pink to copper and green-gold' },
+  { cat: 'blush', kind: 'Single', brand: 'AOA Studio', product: 'Lumi Radiant Blush', shade: '092 Delicate Pink', finish: 'Shimmer', formula: 'Powder', hex: '#dba793' },
+  { cat: 'blush', kind: 'Single', brand: 'AOA Studio', product: 'Lumi Radiant Blush', shade: '093 Ravish', finish: 'Shimmer', formula: 'Powder', hex: '#ec887a' },
+  { cat: 'blush', kind: 'Single', brand: 'Tarte', product: 'Amazonian Clay 12-Hour Blush', shade: 'Paaarty', formula: 'Powder', hex: '#dd8774' },
+  { cat: 'bronzer', kind: 'Single', brand: 'NARS', product: 'Bronzing Powder', shade: 'Laguna', finish: 'Satin', formula: 'Powder', undertone: 'Warm', hex: '#b5835c' },
+  { cat: 'highlighter', kind: 'Single', brand: 'BECCA', product: 'Light Chaser Highlighter', shade: 'Pearl Flashes Gold', finish: 'Metallic', formula: 'Powder', hex: '#ddcda4' },
+  { cat: 'highlighter', kind: 'Single', brand: 'ColourPop', product: 'Super Shock Highlighter', shade: 'Showtime', finish: 'Glitter', formula: 'Cream', hex: '#e0d3e2' },
+  { cat: 'highlighter', kind: 'Single', brand: 'ColourPop', product: 'Super Shock Highlighter', shade: 'Spellbound', finish: 'Duochrome', formula: 'Cream', hex: '#e3d5e3', hex2: '#d873b8', shift: 'Icy lavender to fuchsia' },
+  { cat: 'highlighter', kind: 'Single', brand: 'Kaleidos', product: 'Space Age Highlighter', shade: 'Prophecy', finish: 'Multichrome', formula: 'Powder', hex: '#e8c4ad', hex2: '#9ad4b4', shift: 'Peach to coral, gold, lime and turquoise-green' },
+  { cat: 'highlighter', kind: 'Single', brand: 'Kaleidos', product: 'Space Age Highlighter', shade: 'Solar Sailor', finish: 'Metallic', formula: 'Powder', hex: '#e8d6b0' },
+  { cat: 'highlighter', kind: 'Single', brand: 'Moira', product: 'Dreamlight Highlighter Balm', shade: "It's Glam", finish: 'Shimmer', formula: 'Cream', hex: '#9c6e62' },
+  { cat: 'highlighter', kind: 'Single', brand: 'RUDE Cosmetics', product: 'Manga Collection Twinkle Twinkle Highlighter', shade: "Kirei-Sama's Playlist", finish: 'Multichrome', formula: 'Powder', hex: '#e8e4e6' }
+].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product) || a.shade.localeCompare(b.shade));
