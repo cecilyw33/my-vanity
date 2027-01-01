@@ -1,7 +1,7 @@
 'use strict';
 /* Everything is stored in this browser's IndexedDB. Nothing is sent anywhere. */
 
-const APP = 31; // the same number as VERSION in sw.js, shown in Settings
+const APP = 33; // the same number as VERSION in sw.js, shown in Settings
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -437,7 +437,7 @@ function showOverlap(id) {
   const w = wish(id);
   if (!w) return closeSheet();
   const all = overlap(w), like = all.filter(n => n.mine), fresh = all.filter(n => !n.mine), p = readyFor(w);
-  const have = p && data.items.some(i => i.product === p.product && i.brand === p.brand);
+  const have = p && ownsPalette(p);
   const pair = (a, b) => `<span class="sw" style="width:84px;--c:${esc(stripes([a, b]))}"></span>`;
   openSheet(`${bar('In your stash')}<h1>${esc(w.name)}</h1>
     ${!all.length ? `<div class="empty"><strong>Add its colors first</strong>Add a photo or screenshot of it, then tap its shades to pick up the colors.</div><button class="btn wide" data-act="editWish" data-id="${esc(id)}">Add colors</button>`
@@ -603,7 +603,7 @@ function itemForm(cat, i, back) {
 // Palettes the app already knows. Picking one fills in the form, ready to check and save.
 const readyCats = p => [p.cat || 'eyeshadow', ...(p.also || [])];
 const hasReady = cat => READY.some(p => readyCats(p).includes(cat)) || SINGLES.some(s => s.cat === cat);
-const ownsPalette = p => data.items.some(i => i.product === p.product && i.brand === p.brand);
+const ownsPalette = p => data.items.some(i => i.brand === p.brand && (i.product === p.product || (p.was && i.product === p.was)));
 const ownsSingle = s => data.items.some(i => i.cat === s.cat && i.brand === s.brand && i.shade === s.shade);
 const readyItem = (p, cat = p.cat || 'eyeshadow') => ({ kind: PALETTE, brand: p.brand, product: p.product, ...(p.formula ? { formula: p.formula } : CATALOG[cat].fields.some(f => f.k === 'formula') && { formula: CATALOG[cat].fields.find(f => f.k === 'formula').opts[0] }), also: readyCats(p).filter(k => k !== cat), shades: readyShades(p) });
 const readySw = p => `<span class="sw" style="width:84px;--c:${stripes(p.shades.map(s => s[1]).filter((_, k) => k % Math.ceil(p.shades.length / 6) === 0))}"></span>`;

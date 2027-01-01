@@ -157,12 +157,9 @@ const READY = [
     ['Twisted Rabbit', '#dfe5ea', 'Matte'], ['Wicked Wildflowers', '#c9b3cc', 'Multichrome', 'Pink to aqua and yellow-green'], ['The Red Queen', '#b0262c', 'Multichrome', 'Red to orange'], ['Surreal', '#b0623a', 'Multichrome', 'Copper to gold and yellow-green'], ['Nonsense', '#1e181d', 'Matte'],
     ['Shatter Looking Glass', '#7f9ab8', 'Multichrome', 'Silvery aqua to blue and violet'], ["Cheshire's Curse", '#47304a', 'Matte'], ['Wicked Rose', '#662020', 'Matte'], ['Hallucination', '#8a7f42', 'Matte'], ['Jabberwocky', '#6a4560', 'Multichrome', 'Teal to red and copper'],
     ['Dreadful Dreams', '#2c6a74', 'Matte'], ['Shadowland', '#34505f', 'Duochrome', 'Teal to blue'], ['Behead', '#7c5a5e', 'Multichrome', 'Silvery teal to red and peach'], ['Chaos', '#8f8a34', 'Duochrome', 'Gold to lime green'], ['Rabbit Hole', '#223540', 'Matte']] },
-  { brand: 'J.Cat Beauty', product: 'Dia & Noche: Dia', shades: [
-    ['Ready, Set, Go', '#fccdb8', 'Matte'], ['Ocean Drench', '#4768c0', 'Matte'], ['Nap Time', '#8a4f3a', 'Matte'], ['Sol', '#f4733f', 'Matte'], ['Work Hard', '#8c7a50', 'Matte'],
-    ['Wanderlust', '#c480aa', 'Shimmer'], ['Wide Awake Mindset', '#bb6a72', 'Shimmer'], ['Lost in the Day Dream', '#d2dce4', 'Shimmer'], ['Morning Glory', '#f5d6ae', 'Shimmer'], ['Sweet Picnic', '#e5a59a', 'Shimmer'],
-    ['Free Time = Play Time', '#2699a8', 'Shimmer'], ['OMW!', '#d8753f', 'Shimmer'], ['Well Spent Day', '#e9b8ae', 'Shimmer'], ['Beam of Light', '#b54e6c', 'Shimmer'], ['Ring the Alarm', '#62407e', 'Shimmer']] },
-  { brand: 'J.Cat Beauty', product: 'Dia & Noche: Noche', shades: [
-    ['Meditate', '#f3b294', 'Matte'], ['Dusk to Dawn', '#de8258', 'Matte'], ['Boogeyman', '#985844', 'Matte'], ['Late Night Snack', '#3c6778', 'Matte'], ['Express Gratitude', '#8e4447', 'Matte'],
+  // was: an earlier name here, so a copy saved under it still counts as owned.
+  { brand: 'J.Cat Beauty', product: 'Tri-Element', was: 'Dia & Noche: Noche', shades: [
+    ['Meditate', '#f3b294', 'Matte'], ['Dusk to Dawn', '#de8258', 'Matte'], ['Boogeyman', '#985844', 'Matte'], ['Late Night Snack', '#3c6778', 'Matte'], ['Express Gratitude', '#8e4447', 'Satin'],
     ['Luna', '#bf865c', 'Shimmer'], ['Crystal Fog', '#a9a2ac', 'Shimmer'], ['Play Harder', '#5b8176', 'Shimmer'], ['Rem', '#c49a96', 'Shimmer'], ['Night Thinker', '#705c48', 'Shimmer'],
     ['Exhale the Past', '#9a7486', 'Shimmer'], ['Unplug from the World', '#c28873', 'Shimmer'], ['Night @ the Museum', '#934c44', 'Shimmer'], ['Radiance Sunset', '#b04449', 'Shimmer'], ['After Hours', '#4e6350', 'Shimmer']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
