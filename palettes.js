@@ -161,7 +161,12 @@ const READY = [
   { brand: 'J.Cat Beauty', product: 'Tri-Element', was: 'Dia & Noche: Noche', shades: [
     ['Meditate', '#f3b294', 'Matte'], ['Dusk to Dawn', '#de8258', 'Matte'], ['Boogeyman', '#985844', 'Matte'], ['Late Night Snack', '#3c6778', 'Matte'], ['Express Gratitude', '#8e4447', 'Satin'],
     ['Luna', '#bf865c', 'Shimmer'], ['Crystal Fog', '#a9a2ac', 'Shimmer'], ['Play Harder', '#5b8176', 'Shimmer'], ['Rem', '#c49a96', 'Shimmer'], ['Night Thinker', '#705c48', 'Shimmer'],
-    ['Exhale the Past', '#9a7486', 'Shimmer'], ['Unplug from the World', '#c28873', 'Shimmer'], ['Night @ the Museum', '#934c44', 'Shimmer'], ['Radiance Sunset', '#b04449', 'Shimmer'], ['After Hours', '#4e6350', 'Shimmer']] }
+    ['Exhale the Past', '#9a7486', 'Shimmer'], ['Unplug from the World', '#c28873', 'Shimmer'], ['Night @ the Museum', '#934c44', 'Shimmer'], ['Radiance Sunset', '#b04449', 'Shimmer'], ['After Hours', '#4e6350', 'Shimmer']] },
+  { brand: 'Storybook Cosmetics', product: 'The Starry Night', shades: [
+    ['1853', '#1645a8', 'Metallic'], ['Venus', '#4a4ca2', 'Matte'], ['Maan', '#bfa92a', 'Matte'],
+    ['Theo', '#a9c3d9', 'Shimmer'], ['Cypress', '#0b6fae', 'Matte'], ['Rustig', '#b6b3ac', 'Metallic'],
+    ['Firmament', '#2c3838', 'Matte'], ['Hemel', '#07566e', 'Matte'], ['Vincent', '#6c7680', 'Metallic'],
+    ['Window', '#ea7c3e', 'Shimmer'], ['Juni', '#62a48e', 'Shimmer'], ['Nocturne', '#34742f', 'Matte']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
 /* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found.
