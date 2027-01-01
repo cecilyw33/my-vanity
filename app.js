@@ -1,7 +1,7 @@
 'use strict';
 /* Everything is stored in this browser's IndexedDB. Nothing is sent anywhere. */
 
-const APP = 35; // the same number as VERSION in sw.js, shown in Settings
+const APP = 36; // the same number as VERSION in sw.js, shown in Settings
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
@@ -134,6 +134,7 @@ dlg.addEventListener('cancel', e => { e.preventDefault(); leave(); });
 /* ---------- tabs ---------- */
 function render() {
   document.querySelectorAll('.tabs button').forEach(b => b.dataset.tab === ui.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  meta.set('tab', ui.tab === 'looks' ? 'looks' : '');
   ({ stash: vStash, looks: vLooks, wishlist: vWishlist, settings: vSettings })[ui.tab]();
 }
 const tiles = act => Object.entries(CATALOG).map(([k, c]) => `<button data-act="${act}" data-cat="${k}" style="--c:${c.tile || c.color};--i:${c.ink}">${icon(k)}<b>${c.label}</b>${act === 'cat' ? `<span>${data.items.filter(i => catsOf(i).includes(k)).length}</span>` : ''}</button>`).join('');
@@ -300,6 +301,21 @@ function shuffleLook() {
   mix.shades = next;
   Object.keys(FACE).forEach(k => { if (!mix.keep[k]) pickFace(k); });
 }
+// Phones close the app while it is in the background, so the look on screen is kept and comes back as it was.
+// Only keys are stored: the shades are looked up again, so an edited or deleted one is never shown.
+function keepMix() {
+  const face = Object.fromEntries(Object.keys(FACE).map(k => [k, mix.face[k]?.key]));
+  meta.set('mix', JSON.stringify({ n: mix.n, creases: mix.creases, mood: mix.mood, locked: mix.locked, keep: mix.keep, shades: mix.shades.map(s => s?.key), face }));
+}
+function bringBackMix() {
+  try {
+    const m = JSON.parse(meta.get('mix'));
+    if (!m || ![3, 4, 5, 6, 7].includes(m.n) || ![1, 2, 3].includes(m.creases) || !MOODS.includes(m.mood)) return;
+    const all = shadowPool(), find = (list, key) => list.find(s => s.key === key);
+    Object.assign(mix, { n: m.n, creases: m.creases, mood: m.mood, shades: m.shades.map(k => find(all, k) || null), locked: m.locked.map(Boolean), keep: { ...m.keep } });
+    Object.keys(FACE).forEach(k => { mix.face[k] = find(facePool(k), m.face[k]); });
+  } catch { /* start with a new look */ }
+}
 // Black or white, whichever is easier to read on that color.
 function inkOn(hex) {
   const [r, g, b] = [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
@@ -317,6 +333,7 @@ function vLooks() {
   const ready = all.length >= mix.n;
   // Swap out an eyeliner, blush or highlighter that was edited or deleted, and fill one in if it was just added.
   if (ready) Object.keys(FACE).forEach(k => { if (!facePool(k).some(s => s.key === mix.face[k]?.key)) { mix.keep[k] = false; pickFace(k); } });
+  keepMix();
   const lockKey = (n, name, on) => `<button data-act="lock" data-n="${n}" aria-pressed="${!!on}" aria-label="Keep ${esc(name)}">${LOCK(on)}</button>`;
   const cheeks = CHEEKS.filter(k => mix.face[k]), missing = CHEEKS.filter(k => !mix.face[k]), liner = mix.face.eyeliner;
   view.innerHTML = `<div class="head"><h1>Looks</h1>${ready ? '<button class="btn quiet" data-act="saveLook">Save look</button>' : ''}</div>
@@ -977,7 +994,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- start ---------- */
 (async () => {
-  try { db = await openDB(); await reload(); render(); }
+  try { db = await openDB(); await reload(); bringBackMix(); if (meta.get('tab') === 'looks') ui.tab = 'looks'; render(); }
   catch (e) {
     console.error(e);
     view.innerHTML = '<div class="empty"><strong>My Vanity could not open its storage</strong>If you are in a private browsing window, open it in a regular one.</div>';

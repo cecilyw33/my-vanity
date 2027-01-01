@@ -162,11 +162,8 @@ const READY = [
     ['Meditate', '#f3b294', 'Matte'], ['Dusk to Dawn', '#de8258', 'Matte'], ['Boogeyman', '#985844', 'Matte'], ['Late Night Snack', '#3c6778', 'Matte'], ['Express Gratitude', '#8e4447', 'Satin'],
     ['Luna', '#bf865c', 'Shimmer'], ['Crystal Fog', '#a9a2ac', 'Shimmer'], ['Play Harder', '#5b8176', 'Shimmer'], ['Rem', '#c49a96', 'Shimmer'], ['Night Thinker', '#705c48', 'Shimmer'],
     ['Exhale the Past', '#9a7486', 'Shimmer'], ['Unplug from the World', '#c28873', 'Shimmer'], ['Night @ the Museum', '#934c44', 'Shimmer'], ['Radiance Sunset', '#b04449', 'Shimmer'], ['After Hours', '#4e6350', 'Shimmer']] },
-  // MilleFee doesn't name its pans, so the color words are ours. The two versions share a name but not their colors.
-  { brand: 'MilleFee', product: '08 The Starry Night (Japan version)', shades: [
-    ['Blue and gold marble', '#345c94', 'Glitter'], ['Pale pink', '#f2c6ba', 'Shimmer'], ['Dusty mauve', '#a86e6a', 'Shimmer'],
-    ['Wine red', '#8a2f50', 'Shimmer'], ['Champagne pink', '#f3cbb8', 'Shimmer'], ['Dark brown', '#55302f', 'Shimmer']] },
-  { brand: 'MilleFee', product: '08 The Starry Night (new version)', shades: [
+  // MilleFee doesn't name its pans, so the color words are ours. This is the newer version; the Japan one has the same name but other colors.
+  { brand: 'MilleFee', product: '08 The Starry Night', was: '08 The Starry Night (new version)', shades: [
     ['Blue and gold marble', '#41609a', 'Glitter'], ['Peach beige', '#eac0ab', 'Matte'], ['Silver', '#9c9a8c', 'Glitter'],
     ['Night blue', '#34527a', 'Glitter'], ['Rosy brown', '#8e4f4a', 'Matte'], ['Dark plum', '#442e36']] }
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
