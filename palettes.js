@@ -168,7 +168,8 @@ const READY = [
 ].sort((a, b) => a.brand.localeCompare(b.brand) || a.product.localeCompare(b.product));
 
 /* Ready-made single items. hex2 is the color it shifts to. Ioni True Brown's color is a guess, since no clear photo was found.
-   NARS Laguna, Canmake Innocent Crystal and ColourPop Showtime are colored from written descriptions. */
+   NARS Laguna, Canmake Innocent Crystal and ColourPop Showtime are colored from written descriptions.
+   Terra Stoma Pure Gold is a stand-in name and color for a shade the brand no longer lists. */
 const SINGLES = [
   { cat: 'eyeliner', kind: 'Gel pencil', brand: 'ColourPop', product: 'Crème Gel Liner', shade: 'Joy Ride', finish: 'Matte', hex: '#5a1626', waterproof: 'Yes' },
   { cat: 'eyeliner', kind: 'Gel pencil', brand: 'Fenty Beauty', product: "Chrome Catch'r Shade-Shifting Gel Eyeliner", shade: "Anoma'lit", finish: 'Multichrome', hex: '#6f4a7c', hex2: '#6a8c4a', shift: 'Purple to green' },
@@ -197,6 +198,8 @@ const SINGLES = [
   { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Earthling', finish: 'Shimmer', formula: 'Liquid', hex: '#b96f45' },
   { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Idol', finish: 'Metallic', formula: 'Liquid', hex: '#cdbb68' },
   { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Prince', finish: 'Metallic', formula: 'Liquid', hex: '#d8bc84' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Terra Stoma', product: 'Eye Potion', shade: 'Pure Gold', finish: 'Metallic', formula: 'Liquid', hex: '#d4af37' },
+  { cat: 'eyeshadow', kind: 'Single', brand: 'Majolica Majorca', product: 'Majoscope Shadow', shade: 'BL132 Aurora Observation', finish: 'Glitter', hex: '#b9bbd6' },
   { cat: 'eyeshadow', kind: 'Single', brand: 'Ulta Beauty Collection', product: 'Bouncy Cream Eyeshadow', shade: 'Buttercream', finish: 'Shimmer', formula: 'Cream', hex: '#e3cdc4' },
   { cat: 'eyeshadow', kind: 'Single', brand: 'wet n wild', product: 'Chameleon Chrome Eyeshadow', shade: 'Comet Couture', finish: 'Multichrome', formula: 'Pressed powder', hex: '#b8862f', hex2: '#a9b25c', shift: 'Golden bronze to green-gold' },
   { cat: 'eyeshadow', kind: 'Single', brand: 'wet n wild', product: 'Chameleon Chrome Eyeshadow', shade: 'Nebula Rush', finish: 'Multichrome', formula: 'Pressed powder', hex: '#b0305f', hex2: '#8fa050', shift: 'Berry pink to copper and green-gold' },
